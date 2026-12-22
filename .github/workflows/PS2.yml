@@ -1,0 +1,92 @@
+name: PS2 build
+
+# Builds wacki-ps2.elf with the ps2dev toolchain (prebuilt release tarball,
+# no Docker) WITHOUT the game's WACKI.EXE: the ELF reads WACKI.EXE from its
+# data folder at start (mk/ps2.mk). The zip goes to a pre-release the test
+# script (Wacki\wacki-ps2.bat) downloads:
+#   main  (Wacki Plus) -> test-ps2-plus
+#   wacki (Wacki)      -> test-ps2
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, wacki ]
+    paths:
+      - 'src/**'
+      - 'include/**'
+      - 'Makefile'
+      - 'mk/**'
+      - 'tools/**'
+      - 'assets/**'
+      - '.github/workflows/PS2.yml'
+
+concurrency:
+  group: ps2-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-ps2:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: ps2dev toolchain
+        run: |
+          curl -fsSL -o /tmp/ps2dev.tgz https://github.com/ps2dev/ps2dev/releases/download/latest/ps2dev-ubuntu-latest.tar.gz
+          sudo tar xzf /tmp/ps2dev.tgz -C /usr/local
+          echo "PS2DEV=/usr/local/ps2dev" >> "$GITHUB_ENV"
+          echo "PS2SDK=/usr/local/ps2dev/ps2sdk" >> "$GITHUB_ENV"
+          echo "/usr/local/ps2dev/bin:/usr/local/ps2dev/ee/bin:/usr/local/ps2dev/iop/bin:/usr/local/ps2dev/ps2sdk/bin" >> "$GITHUB_PATH"
+
+      - name: Build ELF
+        run: |
+          set -e
+          . tools/lib/common.sh
+          VER="$(wacki_version)"
+          echo "version: $VER"
+          mkdir -p /tmp/embed
+          for m in iomanX fileXio cdfs audsrv mcman mcserv usbd ps2mouse bdm bdmfs_fatfs usbmass_bd; do
+            bin2c "$PS2SDK/iop/irx/$m.irx" "/tmp/embed/${m}_irx.c" "${m}_irx"
+          done
+          PORTS="$PS2SDK/ports"
+          SDL_CFLAGS="-I$PORTS/include -I$PORTS/include/SDL2 -I/tmp/embed -I$PS2SDK/ee/include -I$PS2SDK/common/include -I$PS2DEV/gsKit/include -D_EE"
+          SDL_LIBS="-L$PORTS/lib -L$PS2DEV/gsKit/lib -L$PS2SDK/ee/lib -lSDL2 -lfileXio -lcdvd -lpatches -lgskit -ldmakit -lgskit_toolkit -laudsrv -lpadx -lmtap -lmc -lmouse -lps2_drivers -lm"
+          rm -rf dist src/embedded_wacki_pe.c
+          make -j"$(nproc)" TARGET=ps2 CROSS_COMPILE=mips64r5900el-ps2-elf- HOSTCC=gcc \
+               WACKI_VERSION="$VER" SDL2_CFG=true SDL_CFG="$SDL_CFLAGS" SDL_LIB="$SDL_LIBS" engine
+          mips64r5900el-ps2-elf-strip --strip-all dist/wacki-ps2.elf
+          ls -l dist/wacki-ps2.elf
+
+      - name: Package
+        run: |
+          set -e
+          mkdir -p pkg/wacki/data
+          cp dist/wacki-ps2.elf pkg/wacki/
+          printf 'Wrzuc tutaj WACKI.EXE i wszystkie pliki Dane_*.dta ze swojej kopii gry.\r\n' > pkg/wacki/data/README.txt
+          git rev-parse HEAD > pkg/commit.txt
+          (cd pkg && zip -qr ../wacki-ps2.zip wacki)
+          cp pkg/commit.txt commit.txt
+
+      - name: Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wacki-ps2-${{ github.ref_name }}
+          path: wacki-ps2.zip
+
+      - name: Publish pre-release
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/wacki'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          if [ "$GITHUB_REF_NAME" = main ]; then TAG=test-ps2-plus; TITLE="Test PS2 - Wacki Plus (main)"; else TAG=test-ps2; TITLE="Test PS2 - Wacki (wacki)"; fi
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --prerelease --title "$TITLE" --notes "Automatyczny build testowy PS2 (bez danych gry)." --target "$GITHUB_SHA"
+          fi
+          gh release upload "$TAG" wacki-ps2.zip commit.txt --clobber
