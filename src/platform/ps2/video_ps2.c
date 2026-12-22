@@ -311,5 +311,9 @@ void plat_video_present(const uint8_t *shadow, const uint8_t *palette_rgb,
 void plat_video_shutdown(void)                                   { }
 void plat_video_toggle_fullscreen(void)                          { }
 void plat_video_message_box(const char *t, const char *b)        { (void)t; (void)b; }
+/* The PS2 cursor comes from the pad / USB mouse in game coordinates
+ * (system_ps2.c): no window <-> game mapping, the caller keeps them. */
+int platform_video_window_to_game(int wx, int wy, int *gx, int *gy)
+{ (void)wx; (void)wy; (void)gx; (void)gy; return 0; }
 
 #endif /* WACKI_PS2 */
