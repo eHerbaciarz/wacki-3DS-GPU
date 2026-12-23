@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Mateusz Szuła
  *
- * tests/test_config.c — wacki.cfg: load, save, validation (src/config.c).
+ * tests/test_config.c — wacki_plus.cfg: load, save, validation (src/config.c).
  *
  * config.c is #included with its public symbols renamed: the rest of the
  * test binary keeps the no-op ConfigSave from test_engine_stubs.c, so the
- * suites that cycle filters / aspect never write a real wacki.cfg. fopen is
+ * suites that cycle filters / aspect never write a real wacki_plus.cfg. fopen is
  * redirected to a file in /tmp for the same reason.
  */
 
@@ -16,13 +16,19 @@
 #include <string.h>
 #include <unistd.h>
 
-static char s_path[128];
+static char s_path[128], s_old_path[140];     /* wacki_plus.cfg, wacki.cfg */
+static int  s_old_writes;
 static int  s_deny_open;                     /* 1 = every open fails */
 
 static FILE *cfg_fopen(const char *name, const char *mode)
 {
-    if (s_deny_open || strcmp(name, "wacki.cfg") != 0) return NULL;
-    return fopen(s_path, mode);
+    if (s_deny_open) return NULL;
+    if (!strcmp(name, "wacki_plus.cfg")) return fopen(s_path, mode);
+    if (!strcmp(name, "wacki.cfg")) {
+        if (mode[0] != 'r') ++s_old_writes;
+        return fopen(s_old_path, mode);
+    }
+    return NULL;
 }
 
 int g_scale_factor, g_fullscreen;
@@ -53,20 +59,27 @@ static void set_defaults(void)
 static void begin(void)
 {
     snprintf(s_path, sizeof s_path, "/tmp/wacki-test-cfg-%d", (int)getpid());
+    snprintf(s_old_path, sizeof s_old_path, "%s-old", s_path);
     remove(s_path);
-    s_deny_open = 0;
+    remove(s_old_path);
+    s_deny_open = s_old_writes = 0;
     set_defaults();
 }
 
 /* Leaves the shared globals as the other suites expect them. */
-static void end(void) { remove(s_path); set_defaults(); }
+static void end(void) { remove(s_path); remove(s_old_path); set_defaults(); }
 
-static void load_text(const char *text)
+static void put_file(const char *path, const char *text)
 {
-    FILE *fp = fopen(s_path, "w");
+    FILE *fp = fopen(path, "w");
     ASSERT_NOT_NULL(fp);
     fputs(text, fp);
     fclose(fp);
+}
+
+static void load_text(const char *text)
+{
+    put_file(s_path, text);
     cfg_ConfigLoad();
 }
 
@@ -203,8 +216,38 @@ TEST(config_unwritable_folder_is_not_fatal)
     end();
 }
 
+TEST(config_old_wacki_cfg_is_taken_over_once)
+{
+    static const char old[] = "fullscreen=1\naspect_mode=stretch\nhints=1\nhint_wait=45\n";
+    char back[256] = "";
+    begin();
+    put_file(s_old_path, old);
+    cfg_ConfigLoad();
+    ASSERT_EQ(g_config_first_run, 0);        /* no display-mode question again */
+    ASSERT_EQ(g_fullscreen, 1);
+    ASSERT_EQ(g_hints_on, 1);
+    ASSERT_EQ(g_hint_wait, 45);
+
+    ASSERT_EQ(s_old_writes, 0);              /* the plain edition's file: untouched */
+    FILE *fp = fopen(s_old_path, "r");
+    ASSERT_NOT_NULL(fp);
+    size_t n = fread(back, 1, sizeof back - 1, fp);
+    fclose(fp);
+    back[n] = 0;
+    ASSERT_STREQ(back, old);
+
+    put_file(s_old_path, "fullscreen=0\nhint_wait=7\n");   /* plain edition saves */
+    set_defaults();
+    cfg_ConfigLoad();
+    ASSERT_EQ(g_fullscreen, 1);              /* ours wins from now on */
+    ASSERT_EQ(g_hints_on, 1);
+    ASSERT_EQ(g_hint_wait, 45);
+    end();
+}
+
 SUITE(config)
 {
+    RUN_TEST(config_old_wacki_cfg_is_taken_over_once);
     RUN_TEST(config_first_run_writes_defaults);
     RUN_TEST(config_every_setting_survives_save_and_load);
     RUN_TEST(config_aspect_names_old_and_new);

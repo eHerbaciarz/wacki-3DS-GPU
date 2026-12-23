@@ -65,7 +65,7 @@ APK jest malutkie — danych gry w nim nie ma. Po instalacji:
 > silnik też go tam znajdzie
 > (`adb push DANE_01.DTA /sdcard/Android/data/pl.mszula.wacki/files/data/`).
 
-Zapisy i `wacki.cfg` lądują w pamięci wewnętrznej aplikacji.
+Zapisy i `wacki_plus.cfg` lądują w pamięci wewnętrznej aplikacji.
 
 ## Sterowanie (dotyk)
 

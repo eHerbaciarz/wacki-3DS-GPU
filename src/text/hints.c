@@ -4,7 +4,7 @@
  * src/text/hints.c — optional in-game hints (podpowiedzi).
  *
  * Off by default; switched on by the light bulb on the main Options screen
- * (menu/subs_icons.c), saved in wacki.cfg as hints=0|1. Asked for with H on
+ * (menu/subs_icons.c), saved in wacki_plus.cfg as hints=0|1. Asked for with H on
  * the PC keyboard or a pad combo (see docs/podpowiedzi.md).
  *
  * File: podpowiedzi/<lang>.txt (falls back to pl) next to the game data,
@@ -41,8 +41,8 @@
 #define MAX_KEYS     8
 #define SHOW_MS      10000
 
-int g_hints_on   = 0;           /* wacki.cfg hints=        */
-int g_hint_wait  = 180;         /* wacki.cfg hint_wait= (s) */
+int g_hints_on   = 0;           /* wacki_plus.cfg hints=        */
+int g_hint_wait  = 180;         /* wacki_plus.cfg hint_wait= (s) */
 
 extern char g_subtitles_lang[16];
 extern char g_data_root[260];

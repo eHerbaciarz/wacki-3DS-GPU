@@ -35,7 +35,7 @@ params:
 
 Przy **pierwszym uruchomieniu** gra zapyta, jak chcesz grać —
 *Pełny ekran*, *Okno 2×* albo *Okno 1×*. Wybór jest zapamiętany
-(plik `wacki.cfg` obok gry), więc pytanie pojawia się tylko raz. W trakcie gry
+(plik `wacki_plus.cfg` obok gry), więc pytanie pojawia się tylko raz. W trakcie gry
 **F11** przełącza pełny ekran, a rozciągnięcie okna za róg płynnie zmienia
 powiększenie (gra renderuje wewnętrznie 640×480 i skaluje z zachowaniem
 proporcji).

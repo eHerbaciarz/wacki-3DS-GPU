@@ -30,7 +30,7 @@ void plat_pad_read_extra(float *ax, float *ay)   { (void)ax; (void)ay; }
  * safe (see plat_input_has_keyboard / play_loop.c). */
 int  plat_input_has_keyboard(void)               { return 1; }
 
-/* Desktop display prefs: on the first launch (no wacki.cfg yet, no display
+/* Desktop display prefs: on the first launch (no wacki_plus.cfg yet, no display
  * mode forced on the CLI/env) ask once which mode to use and persist it.
  * Runs before the window is created (a standalone NULL-parent message box is
  * fine), and sets g_fullscreen / g_scale_factor that plat_video_init reads. */

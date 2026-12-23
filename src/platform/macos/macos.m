@@ -30,7 +30,7 @@
 #include "wacki/platform/macos.h"   /* our own declarations */
 
 /* When launched from Finder, a .app bundle's working directory is "/"
- * (read-only), so the engine's cwd-relative Wacki.sav / wacki.cfg /
+ * (read-only), so the engine's cwd-relative Wacki.sav / wacki_plus.cfg /
  * screenshot writes have nowhere to land. Relocate the process to
  * ~/Library/Application Support/Wacki/ — the standard per-user data
  * spot on macOS — before any file IO. No-op (returns 0, cwd kept) for a

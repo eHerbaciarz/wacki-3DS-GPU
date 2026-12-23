@@ -118,7 +118,7 @@ void platform_pad_handle_buttons(void)
     /* Physical B = right click. */
     if ((down & KEY_B) && !(held & KEY_SELECT)) g_rmb_clicked = 1;
     /* SELECT is a modifier: SELECT+Y = colour filter, SELECT+X = zoom
-     * filter (each shows a hint and is saved in wacki.cfg). SELECT on
+     * filter (each shows a hint and is saved in wacki_plus.cfg). SELECT on
      * its own still toggles the shoulder hand-mode — now on RELEASE, and
      * only if no combo was used while it was held. */
     static int s_select_combo = 0;

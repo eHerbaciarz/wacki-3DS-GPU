@@ -15,7 +15,7 @@
  *                        Solund button, crossed out red when off;
  *   [flag] [flag] …      one per napisy/<code>.txt found next to the game
  *                        data: click = subtitles in that language (loaded
- *                        at once, saved in wacki.cfg). The current one has
+ *                        at once, saved in wacki_plus.cfg). The current one has
  *                        a bright frame, the rest are dimmed.
  *
  * The game has no sprites for this, so the icons are drawn here: a 32×32

@@ -44,8 +44,8 @@ void (*g_log_sink)(WackiLogLevel lvl, const char *tag, const char *msg) = NULL;
 /* ---- dziennik (diagnostic log) --------------------------------------
  *
  * Besides stderr, every line from INFO up goes to wacki.log (next to
- * wacki.cfg; the previous run is kept as wacki.old.log), flushed per line
- * so it survives a crash. With diagnostics on (wacki.cfg diagnostyka=1,
+ * wacki_plus.cfg; the previous run is kept as wacki.old.log), flushed per line
+ * so it survives a crash. With diagnostics on (wacki_plus.cfg diagnostyka=1,
  * --diag or WACKI_LOG_LEVEL=trace) also TRACE/DEBUG lines — the per-click,
  * per-script-op breadcrumbs — are kept, but only in a RAM ring of the last
  * LOG_RING_LINES lines; LogDumpRing() appends that ring to wacki.log (F10,

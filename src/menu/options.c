@@ -52,7 +52,7 @@ static uint8_t s_opt_dialogues = 1;
 /* The 5th Solund button: the original's meaning is still unknown (the
  * port never used it), so it now switches "napisy dla niesłyszących" —
  * speaker names + sound captions (src/text/subtitles.c), saved in
- * wacki.cfg (subtitles_speakers / subtitles_sounds). Its icon is the
+ * wacki_plus.cfg (subtitles_speakers / subtitles_sounds). Its icon is the
  * original's, so hovering it shows a hint at the top of the screen. */
 static uint8_t s_opt_extra     = 0;
 
@@ -231,7 +231,7 @@ void OptionsToggleSdh(void)
 static int SolundClick(int trigger)
 {
     int toggled = 1;
-    /* Follow the real setting (wacki.cfg / the subtitle file's own
+    /* Follow the real setting (wacki_plus.cfg / the subtitle file's own
      * defaults) so the button always shows what is in effect. */
     s_opt_extra = SubtitlesSdhActive() ? 1 : 0;
     switch (trigger) {

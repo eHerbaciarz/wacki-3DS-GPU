@@ -20,6 +20,7 @@ src/embedded_wacki_pe.c
 # Runtime saves + per-user display prefs
 Wacki.sav
 wacki.cfg
+wacki_plus.cfg
 
 # Logs / diagnostics
 *.log

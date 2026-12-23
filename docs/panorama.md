@@ -17,7 +17,7 @@ Klatka gry ma 640×480. Scena to wiersze 0–399 (16:10), a panel to wiersze
 | 3 | `4:3` | Oryginał 4:3 z pasami. |
 
 Przyciski: PC `F7`, Switch fizyczny `X`, Vita `Y`, 3DS `Y`. Wybór zapisuje
-się w `wacki.cfg`. Stara wartość `stretch` działa jak `wide`.
+się w `wacki_plus.cfg`. Stara wartość `stretch` działa jak `wide`.
 
 ## Panel
 
@@ -68,7 +68,7 @@ Testy: `tests/test_filters.c` (`wide_layout_*`).
 
 Opcja jest domyślnie wyłączona. Włącza ją **ikona myszy** obok żarówki na
 głównym ekranie Opcji: z zapaloną prawą połówką jest włączona, szara
-i przekreślona jest wyłączona. Zapis w `wacki.cfg`: `modern_controls=0|1`.
+i przekreślona jest wyłączona. Zapis w `wacki_plus.cfg`: `modern_controls=0|1`.
 
 Panel się nie wysuwa. **Prawy przycisk** pokazuje panel
 w ramce na środku ekranu, w skali 0,8 sceny, a scenę za nim przyciemnia.

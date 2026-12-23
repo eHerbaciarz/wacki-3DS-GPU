@@ -5,7 +5,7 @@ ekranie Opcji, pod przyciskami gry.
 
 - Zgaszona, szara i przekreślona: podpowiedzi są wyłączone.
 - Zapalona: podpowiedzi są włączone.
-- Wybór zapisuje się w `wacki.cfg` jako `hints=0|1`.
+- Wybór zapisuje się w `wacki_plus.cfg` jako `hints=0|1`.
 
 ## W grze
 
@@ -25,7 +25,7 @@ wcześniej: kolory na PC i Vicie, tryb dotyku na Switchu, ręczny tryb na
   ostatni to rozwiązanie.
 - Pierwszy stopień pokazuje się od razu.
 - Każdy następny jest dostępny dopiero **3 minuty** po poprzednim
-  (`hint_wait=180` w `wacki.cfg`, w sekundach). Wcześniej przycisk
+  (`hint_wait=180` w `wacki_plus.cfg`, w sekundach). Wcześniej przycisk
   pokazuje ostatni stopień z dopiskiem „kolejna za m:ss”.
 - Podpowiedź widać u góry ekranu przez 10 s.
 - Postęp jest pamiętany osobno dla każdego tematu do końca sesji.

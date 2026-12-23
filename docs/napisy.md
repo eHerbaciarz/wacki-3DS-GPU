@@ -17,7 +17,7 @@ są rysowane we wspólnym kodzie, przed wysłaniem klatki na ekran).
   przycisk w menu Solund (w oryginale jego znaczenie jest nieznane, port go
   nie używał). Ma oryginalną ikonę, więc po najechaniu kursorem u góry
   ekranu pojawia się „Napisy dla niesłyszących: włączone/wyłączone” (i
-  ostrzeżenie, jeśli brakuje pliku napisów). Zapis w `wacki.cfg`.
+  ostrzeżenie, jeśli brakuje pliku napisów). Zapis w `wacki_plus.cfg`.
 - **Ucho i flagi** w menu Solund, pod przyciskami gry (gdy brak tam
   miejsca — nad nimi):
   - **ucho z dłonią** = napisy dla niesłyszących włącz/wyłącz (to samo co
@@ -39,7 +39,7 @@ są rysowane we wspólnym kodzie, przed wysłaniem klatki na ekran).
   pojawia się też jako tekst nad panelem — od razu po najechaniu, póki
   kursor jest na przedmiocie. Tłumaczy się jak resztę pliku.
 - **Kolory:** jasny tekst z ciemnym obrysem, dobierane z palety bieżącej sceny.
-- **`wacki.cfg`:**
+- **`wacki_plus.cfg`:**
   - `subtitles_lang=pl` — który plik (`napisy/pl.txt`, `napisy/en.txt`…);
   - `subtitles_speakers=-1|0|1` — imiona mówców przed kwestią (-1 = jak w pliku);
   - `subtitles_sounds=-1|0|1` — opisy dźwięków (-1 = jak w pliku).

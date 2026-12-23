@@ -37,7 +37,7 @@ params:
 
 SDL2 jest **statycznie wlinkowane**, więc nie trzeba doinstalowywać
 `libSDL2` — binarka działa od ręki. Przy pierwszym uruchomieniu gra zapyta o
-tryb wyświetlania (pełny ekran / okno); wybór trafia do `wacki.cfg` obok gry.
+tryb wyświetlania (pełny ekran / okno); wybór trafia do `wacki_plus.cfg` obok gry.
 
 <!--tech-->
 

@@ -13,7 +13,7 @@
  *   2 bardzo żywe  — more of both
  *   3 jaśniejsze   — brighter dark parts (gamma), a little saturation
  *
- * wacki.cfg: color_filter=0..3 (default 1 on the 3DS, 0 elsewhere).
+ * wacki_plus.cfg: color_filter=0..3 (default 1 on the 3DS, 0 elsewhere).
  * 3DS: SELECT+Y cycles it (gamepad_3ds.c). */
 
 #include "wacki.h"

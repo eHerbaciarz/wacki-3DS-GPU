@@ -49,10 +49,11 @@ void    PlatformPushTypedChar(uint8_t c);
 
 int  FindDataRoot(void);
 
-/* wacki.cfg display-preference persistence (src/config.c). ConfigLoad
+/* wacki_plus.cfg display-preference persistence (src/config.c). ConfigLoad
  * runs before CLI/env parsing so stored prefs are the baseline;
  * ConfigSave is called after the first-run picker + on F11 toggle.
- * g_config_first_run is set by ConfigLoad when no wacki.cfg exists. */
+ * g_config_first_run is set by ConfigLoad when neither wacki_plus.cfg
+ * nor the older wacki.cfg exists. */
 void ConfigLoad(void);
 void ConfigSave(void);
 extern int g_config_first_run;
@@ -259,7 +260,7 @@ const uint8_t *SubtitlesComposeFrame(const uint8_t *shadow, const uint8_t *pal,
 
 /* ---- util/color_filter.c, util/pixel_filters.c: picture filters ---- */
 #define COLOR_FILTER_COUNT 4      /* oryginalne, żywe, bardzo żywe, jaśniejsze */
-extern int     g_color_filter;    /* wacki.cfg color_filter; -1 = default   */
+extern int     g_color_filter;    /* wacki_plus.cfg color_filter; -1 = default   */
 int            ColorFilterMode(void);
 const char    *ColorFilterName(int mode);           /* UTF-8, Polish */
 void           ColorFilterApply(int mode, const uint8_t *in768, uint8_t *out768);
@@ -322,7 +323,7 @@ int  WideLayoutPopupOpen(void);
 void WideLayoutTogglePopup(void);
 int  WideLayoutPopupClickOutside(void);  /* 1 = click swallowed (closed) */
 extern void (*g_pointer_warp_hook)(int gx, int gy);
-extern int  g_modern_controls;         /* wacki.cfg modern_controls=0|1 */
+extern int  g_modern_controls;         /* wacki_plus.cfg modern_controls=0|1 */
 void ModernControlsToggle(void);       /* Options icon, + hint, saved */
 
 /* ---- archive.c / depack.c ---------------------------------------- */

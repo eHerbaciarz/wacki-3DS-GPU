@@ -160,7 +160,7 @@ TEST(compose_draws_on_a_copy_above_hud)
     for (int y = 0; y < 60; ++y)
         for (int x = 0; x < 640; ++x) if (out[y * 640 + x] == 9) ++top_px;
     ASSERT_TRUE(top_px > 20);
-    g_subtitles_sounds = 0;                     /* forced off in wacki.cfg */
+    g_subtitles_sounds = 0;                     /* forced off in wacki_plus.cfg */
     SubtitlesSound("nie_ma.wav");
 
     g_default_font = keep;
@@ -224,7 +224,7 @@ TEST(menu_hint_shows_without_file_or_option)
     ASSERT_TRUE(SubtitlesComposeFrame(frame, pal, 640, 480) == frame);
     ASSERT_EQ(SubtitlesLoaded(), 0);
 
-    /* SDH = speaker names + sound captions, from wacki.cfg or the file */
+    /* SDH = speaker names + sound captions, from wacki_plus.cfg or the file */
     g_subtitles_speakers = 1; g_subtitles_sounds = 1;
     ASSERT_EQ(SubtitlesSdhActive(), 1);
     g_subtitles_sounds = 0;

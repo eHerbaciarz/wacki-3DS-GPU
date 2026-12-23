@@ -4,7 +4,7 @@
  * src/platform/sdl/system_sdl.c — process-lifecycle HAL, desktop/handheld.
  *
  * Adds a #ifdef __SWITCH__ block (mirrors the existing __ANDROID__ block):
- * mkdir + chdir to sdmc:/switch/wacki/ so Wacki.sav and wacki.cfg always
+ * mkdir + chdir to sdmc:/switch/wacki/ so Wacki.sav and wacki_plus.cfg always
  * land in the same place regardless of what hbmenu sets as cwd. */
 
 #include "wacki.h"
@@ -59,7 +59,7 @@ void plat_system_early_init(void)
 #ifdef __SWITCH__
     /* hbmenu/nx-hbloader does not guarantee a consistent cwd across launches.
      * Pin to a fixed, writable directory before ConfigLoad and FindDataRoot.
-     * Must run before any relative fopen (Wacki.sav, wacki.cfg). */
+     * Must run before any relative fopen (Wacki.sav, wacki_plus.cfg). */
     mkdir("sdmc:/switch/wacki", 0777);
     if (chdir("sdmc:/switch/wacki") == 0)
         LOG_INFO("platform", "user dir: sdmc:/switch/wacki");

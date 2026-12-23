@@ -79,7 +79,7 @@
 #define WACKI_C3D_TEX_FLIP 0
 #endif
 
-/* Bottom-screen zoom filter (wacki.cfg zoom_filter, SELECT+X cycles):
+/* Bottom-screen zoom filter (wacki_plus.cfg zoom_filter, SELECT+X cycles):
  *   0 ostry    — nearest: big square pixels
  *   1 gładki   — linear: soft
  *   2 Scale2x  — sharp, straight/45° edges smoothed (default; cheap)
@@ -181,7 +181,7 @@ static C3D_RenderTarget *s_rt_bot;
  * instead of 400 when stereo 3D is off (gfxSetWide). The 4:3 picture is
  * then exactly 640 of those columns — the frame 1:1 across, only halved
  * in height — so text and outlines are much sharper, for no GPU cost.
- * On by default (wacki.cfg wide_top=, SELECT+START toggles); off by
+ * On by default (wacki_plus.cfg wide_top=, SELECT+START toggles); off by
  * itself while the 3D slider is up, and never on an original 2DS (no
  * wide mode there). Its own 240×800 render target. */
 #define WIDE_WIDTH 800

@@ -44,7 +44,7 @@ static int           s_fb_w = 0, s_fb_h = 0;
 /* ---- pixel-art 2x filter (F6 / pad MINUS·View + R): Scale2x, 2xSaI, xBR
  * (src/util/pixel_filters.c) into a 1280x960 texture. Runs only when the
  * frame or palette changed, split into row bands over worker threads. */
-extern int g_pixel_filter;                    /* config.c: wacki.cfg pixel_filter= 0..3 */
+extern int g_pixel_filter;                    /* config.c: wacki_plus.cfg pixel_filter= 0..3 */
 static SDL_Texture *s_tex2x = NULL;
 static uint32_t    *s_rgb  = NULL;            /* 640x480 0x00RRGGBB        */
 static uint32_t    *s_up   = NULL;            /* 1280x960                  */
@@ -286,7 +286,7 @@ int plat_video_init(int w, int h, const char *title)
     if (!s_tex) { LOG_INFO("log", "SDL_CreateTexture: %s", SDL_GetError()); return 0; }
     {
         extern int g_smoothing;
-        if (g_smoothing >= 0)              /* wacki.cfg smoothing= (F3) wins */
+        if (g_smoothing >= 0)              /* wacki_plus.cfg smoothing= (F3) wins */
             SDL_SetTextureScaleMode(s_tex, g_smoothing ? SDL_ScaleModeLinear
                                                        : SDL_ScaleModeNearest);
     }
@@ -455,7 +455,7 @@ void plat_video_shutdown(void)
     if (s_win) { SDL_DestroyWindow(s_win);   s_win = NULL; }
 }
 
-extern int g_smoothing;                   /* config.c (wacki.cfg smoothing=) */
+extern int g_smoothing;                   /* config.c (wacki_plus.cfg smoothing=) */
 
 static void apply_smoothing_setting(void)
 {

@@ -44,7 +44,7 @@ void plat_video_shutdown(void);
 void plat_video_toggle_fullscreen(void);
 
 /* Smoothing (linear filtering of the scaled-up frame) on/off at runtime,
- * saved in wacki.cfg (smoothing=), with an on-screen hint. PC: F3. Where
+ * saved in wacki_plus.cfg (smoothing=), with an on-screen hint. PC: F3. Where
  * smoothing follows the Grafika menu's first button (Switch, Vita, 3DS)
  * this only says so. */
 void plat_video_toggle_smoothing(void);

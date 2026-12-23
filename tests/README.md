@@ -32,7 +32,7 @@ runs all 56 suites. Exit code 0 if every test passes. Output:
 [suite 1/56] entity_layout
   PASS  entity_size_at_least_e0
 …
-[wacki-tests] 549 passed, 0 failed
+[wacki-tests] 550 passed, 0 failed
 ```
 
 `make test-asan` builds and runs the same suite under AddressSanitizer +
@@ -84,7 +84,7 @@ and PR — see [CI integration](#ci-integration).
 | `pe_loader_lifecycle` | 6 | Free clears Loaded/Read/ContainsVA state, multiple Free safe (no double-free), **second Init replaces first** (VA range flips), Init without Free works (visible state replaced), **failed Init keeps previous mapping** (conservative), 3-cycle Free/Init alternation | `src/pe_loader.c` |
 | `save_io_extended` | 6 | All 10 slots writable independently + readable, **all WackiSettings fields** persist (video_mode/sound/music/voice/subtitles/dialogues/pad), settings+slots roundtrip together, repeated Writes preserve last-written, entity_state + scene_snapshot per-slot, file size remains WACKI_SAVE_SIZE across writes | `src/save.c` |
 | `heap_cygio`       | 8 | xmalloc/xfree/xcalloc (zero-init flag), fopen_cyg roundtrip read/write/seek SEEK_SET/SEEK_END/tell, fclose_cyg NULL safety | `src/heap.c` + `src/platform/sdl/file_host.c` |
-| `config`           | 7 | `wacki.cfg`: first run writes defaults, every setting survives save + load, old aspect names (`stretch`, `16:9`), out-of-range values, comments/CRLF, saved lines fit the 128-byte read buffer, unwritable folder | `src/config.c` (#included with renamed symbols) |
+| `config`           | 8 | `wacki_plus.cfg`: first run writes defaults, every setting survives save + load, old aspect names (`stretch`, `16:9`), out-of-range values, comments/CRLF, saved lines fit the 128-byte read buffer, unwritable folder, one-time takeover of the old `wacki.cfg` | `src/config.c` (#included with renamed symbols) |
 | `log`              | 6 | `wacki.log` + RAM ring: INFO and up flushed to file, previous run kept as `.old.log`, TRACE only via the ring dump, ring order after wrap, long lines cut, sink gets WARN/ERROR only | `src/log.c` (#included with renamed symbols) |
 | `scene_input`      | 12 | Click routing, character switch, modern-controls pop-up; **issue #14**: busy actor ignores scene clicks, attach-prop drops pending waypoint legs | `src/scene/scene_input.c`, `src/actor/walker.c`, `src/script_bridge/entity.c` |
 | `menu_loop`        | 5 | `RunMenuScene` exits; **issue #18**: second F12 closes the pause question and leaves no request behind | `src/menu/menu_loop.c` |

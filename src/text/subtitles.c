@@ -32,7 +32,7 @@
  * Polish letters use the game font's own glyphs; other accented Latin
  * letters fall back to the plain letter (the font has no glyphs for them).
  *
- * The language comes from wacki.cfg (subtitles_lang=pl, default "pl");
+ * The language comes from wacki_plus.cfg (subtitles_lang=pl, default "pl");
  * speaker names / sound captions can be forced there too
  * (subtitles_speakers / subtitles_sounds = 0 or 1, -1 = as the file says).
  * Everything is shown only while the Solund menu's "napisy" option
@@ -81,7 +81,7 @@ static SubCue    *s_cue;   static int s_cue_n,   s_cue_cap;
 static int        s_file_speakers = 0, s_file_sounds = 1;
 static int        s_loaded = 0;
 
-/* wacki.cfg (config.c) */
+/* wacki_plus.cfg (config.c) */
 char g_subtitles_lang[16]    = "pl";
 int  g_subtitles_speakers    = -1;   /* -1 = file decides */
 int  g_subtitles_sounds      = -1;
@@ -833,7 +833,7 @@ int SubtitlesListLangs(char codes[][8], int max)
     return n;
 }
 
-/* Switch to napisy/<code>.txt now (and remember it in wacki.cfg). */
+/* Switch to napisy/<code>.txt now (and remember it in wacki_plus.cfg). */
 void SubtitlesSetLang(const char *code)
 {
     extern void ConfigSave(void);

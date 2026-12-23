@@ -1,6 +1,6 @@
 # Dziennik (logi do zgłaszania błędów)
 
-Gra zawsze zapisuje plik **`wacki.log`** obok `wacki.cfg`:
+Gra zawsze zapisuje plik **`wacki.log`** obok `wacki_plus.cfg`:
 
 | Platforma | Gdzie |
 |-----------|-------|
@@ -16,7 +16,7 @@ a każda linia ma czas od startu.
 ## Diagnostyka (dokładny dziennik)
 
 Diagnostykę włączasz klawiszem **`Shift+F10`**, wpisem `diagnostyka=1`
-w `wacki.cfg` albo opcją `--diag`. Gra pamięta wtedy w pamięci ostatnie
+w `wacki_plus.cfg` albo opcją `--diag`. Gra pamięta wtedy w pamięci ostatnie
 2048 zdarzeń: każde kliknięcie (co, gdzie, którą postacią), przejście,
 podniesienie przedmiotu, wejście do pokoju i kroki skryptów.
 

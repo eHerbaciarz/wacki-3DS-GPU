@@ -7,7 +7,9 @@
 > **Dwa wydania.** `main` to **Wacki Plus** — gra z ulepszeniami opisanymi
 > niżej. Gałąź [`wacki`](../../tree/wacki) to **wydanie podstawowe**: gra
 > jak w oryginale, tylko z poprawkami błędów i szybszym obrazem (GPU) na 3DS,
-> Vicie i Switchu. Poprawki trafiają do obu.
+> Vicie i Switchu. Poprawki trafiają do obu. Ustawienia są osobno: Plus
+> używa `wacki_plus.cfg`, wydanie podstawowe `wacki.cfg`. Przy pierwszym
+> starcie Plus przejmuje ustawienia ze starego `wacki.cfg`, jeśli tam jest.
 
 Port polskiej przygodówki **Wacki: Kosmiczna rozgrywka** (1998) na konsole
 przenośne i PC — rozwijany przez **Herbaciarza** na bazie portu
@@ -215,21 +217,21 @@ Pełny przewodnik (3 sposoby, w tym uwaga o macOS 15 Sequoia):
 | Statystyki gry        | `F10`                |
 | Podpowiedź (gdy włączone żarówką w Opcjach) | `H` |
 
-`F1`–`F4` pokazują nowy stan u góry ekranu i zapamiętują go w `wacki.cfg`.
+`F1`–`F4` pokazują nowy stan u góry ekranu i zapamiętują go w `wacki_plus.cfg`.
 Kolory: oryginalne → żywe → bardzo żywe → jaśniejsze.
 
 ### Tryb wyświetlania
 
 Przy **pierwszym uruchomieniu** gra zapyta jak chcesz grać — *Pełny
 ekran*, *Okno 2×* albo *Okno 1×*. Wybór jest zapamiętany (plik
-`wacki.cfg` obok gry), więc pytanie pojawia się tylko raz.
+`wacki_plus.cfg` obok gry), więc pytanie pojawia się tylko raz.
 
 - **F11** — przełącza pełny ekran ↔ okno
 - **rozciągnij okno za róg** — płynnie zmienia powiększenie; gra
   renderuje wewnętrznie 640×480 i skaluje z zachowaniem proporcji
 
-Żeby znów zobaczyć pytanie o tryb — skasuj `wacki.cfg`. Zaawansowani
-mogą wymusić tryb z linii poleceń (sekcja „⚙️ Opcje uruchomienia"
+Żeby znów zobaczyć pytanie o tryb — skasuj `wacki_plus.cfg` (oraz stary
+`wacki.cfg`, jeśli leży obok). Zaawansowani mogą wymusić tryb z linii poleceń (sekcja „⚙️ Opcje uruchomienia"
 niżej) — flagi mają pierwszeństwo nad zapamiętanym wyborem.
 
 </details>
@@ -264,7 +266,7 @@ też grać samym dotykiem ekranu albo padem Bluetooth/USB.
    natychmiastowy. Dostęp jest utrwalony; folder z danymi musi
    pozostać na miejscu.
 
-Gra zawsze startuje w orientacji poziomej. Zapisy i `wacki.cfg` lądują
+Gra zawsze startuje w orientacji poziomej. Zapisy i `wacki_plus.cfg` lądują
 w pamięci wewnętrznej aplikacji.
 
 ### Sterowanie

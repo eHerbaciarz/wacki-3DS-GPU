@@ -29,7 +29,7 @@
  *
  * Films, menus and screens without the panel stay 4:3, as does a screen
  * that isn't wider than ~7:5. The aspect button cycles
- * wide → wide-bars → 4:3 (g_aspect_mode, saved in wacki.cfg).
+ * wide → wide-bars → 4:3 (g_aspect_mode, saved in wacki_plus.cfg).
  */
 
 #include "wacki.h"
@@ -66,7 +66,7 @@ static int      s_scr_w = 0, s_scr_h = 0;
  * sliding panel — the right button pops the inventory panel up in a frame
  * in the middle of the screen, a little smaller; Tab / wheel / pad combo
  * switch the character instead (scene_input.c). */
-int             g_modern_controls = 0;   /* wacki.cfg modern_controls= */
+int             g_modern_controls = 0;   /* wacki_plus.cfg modern_controls= */
 #define POPUP_SCALE      0.8f
 static int      s_popup;                 /* panel pop-up open            */
 static int      s_popup_back_x, s_popup_back_y;   /* cursor before opening */

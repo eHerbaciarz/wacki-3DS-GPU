@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Mateusz Szuła
  *
- * src/config.c — wacki.cfg: persisted player display/input preferences.
+ * src/config.c — wacki_plus.cfg: persisted player display/input preferences.
  *
  * Dodane klucze:
  *   aspect_mode=wide|wide-bars|4:3 — panorama (przycięta / z paskami) albo 4:3
@@ -23,7 +23,10 @@
 #include <stdio.h>
 #include <string.h>
 
-#define WACKI_CFG_PATH "wacki.cfg"
+/* Wacki Plus keeps its own file: the plain edition writes wacki.cfg with
+ * fewer keys, so in a shared folder it used to wipe the Plus settings. */
+#define WACKI_CFG_PATH     "wacki_plus.cfg"
+#define WACKI_CFG_PATH_OLD "wacki.cfg"      /* earlier Plus builds; read once, never written */
 #define CFG_SCALE_MAX  8
 
 extern int  g_scale_factor;
@@ -33,7 +36,7 @@ extern int  g_subtitles_speakers;
 extern int  g_subtitles_sounds;
 extern int  g_hints_on, g_hint_wait;
 extern int  g_modern_controls;
-int         g_cfg_diag = 0;          /* wacki.cfg diagnostyka= (Shift+F10) */
+int         g_cfg_diag = 0;          /* wacki_plus.cfg diagnostyka= (Shift+F10) */
 int         g_pixel_filter = 0;      /* F6 pixel-art filter (SDL backends) */
 int         g_zoom_filter = -1;     /* 3DS bottom-screen zoom; -1 = default */
 int         g_smoothing   = -1;     /* PC smoothing: -1 = --scale-mode / default */
@@ -72,6 +75,11 @@ static void normalize_touch(const char *raw)
 void ConfigLoad(void)
 {
     FILE *fp = fopen(WACKI_CFG_PATH, "r");
+    int import = 0;
+    if (!fp) {                       /* carry the settings over once */
+        fp = fopen(WACKI_CFG_PATH_OLD, "r");
+        import = fp != NULL;
+    }
     if (!fp) {
         g_config_first_run = 1;
         ConfigSave();
@@ -115,6 +123,10 @@ void ConfigLoad(void)
     fclose(fp);
     LOG_INFO("config","loaded: fullscreen=%d scale=%d aspect=%s touch=%s",
              g_fullscreen,g_scale_factor,g_aspect_mode,g_touch_mode);
+    if (import) {
+        LOG_INFO("config","settings taken over from %s",WACKI_CFG_PATH_OLD);
+        ConfigSave();
+    }
 }
 
 void ConfigSave(void)
