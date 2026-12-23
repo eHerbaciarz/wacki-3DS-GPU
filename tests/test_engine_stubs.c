@@ -294,7 +294,8 @@ int paint_rawb_pic(const void *blob, uint32_t size, int as_overlay)
 { (void)blob; (void)size; (void)as_overlay; return 1; }
 
 /* is_walkable_at — game.c provides. actor.c walker checks walkability. */
-int is_walkable_at(int sx, int sy) { (void)sx; (void)sy; return 1; }
+int (*g_stub_walkable)(int x, int y) = NULL;     /* NULL = walkable everywhere */
+int is_walkable_at(int sx, int sy) { return g_stub_walkable ? g_stub_walkable(sx, sy) : 1; }
 
 /* TriggerFrameSfx — real implementation linked from audio/sfx.c. */
 
@@ -337,6 +338,24 @@ int g_stub_inv_page_prev_rc = 0;
 struct vm_stub_counters g_stub = { 0 };
 struct vm_stub_last_args g_stub_last = { 0 };
 
+/* scene_input.c + menu_loop.c: main.c input latches, options menu, keyboard
+ * and the cursor / music calls of the menu loop. */
+uint8_t    g_rmb_clicked, g_pause_menu_request;
+AnimAsset *g_menu_asset_10 = NULL;
+const DemoScene *g_current_scene = NULL;
+int        g_stub_options_opened = 0;
+uint16_t   g_stub_pending_key = 0;           /* 0 = no key waiting */
+void       OpenOptionsMenu(void) { ++g_stub_options_opened; }
+int        HasPendingKey(void)   { return g_stub_pending_key != 0; }
+uint16_t   WaitForKey(void)
+{ uint16_t k = g_stub_pending_key; g_stub_pending_key = 0; return k; }
+void       UpdateCursorState(void) {}
+void       PaintCursor(void) {}
+void       TickMenuMusic(void) {}
+void       paint_anim_button_at(AnimAsset *atlas, uint16_t frame,
+                                int16_t dx, int16_t dy, int opaque)
+{ (void)atlas; (void)frame; (void)dx; (void)dy; (void)opaque; }
+
 void vm_stubs_reset(void)
 {
     memset(&g_stub,      0, sizeof g_stub);
@@ -350,6 +369,10 @@ void vm_stubs_reset(void)
     g_stub_process_frame_calls = 0;
     g_stub_go_to_komnata_id = 0;
     g_stub_go_to_komnata_calls = 0;
+    g_stub_walkable = NULL;
+    g_stub_dispatch_count = 0;
+    g_stub_options_opened = 0;
+    g_stub_pending_key = 0;
     /* Clear injected click list — prevents previous test's entity from
      * leaking into the next test's FindEntityByVerbId calls. */
     EntityListClearAll();

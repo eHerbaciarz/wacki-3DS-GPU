@@ -40,6 +40,7 @@
 #include "test_engine_stubs.h"
 
 #include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
 
 extern int ClickHitTest(int16_t mouse_x, int16_t mouse_y, uint16_t *out_verb);
@@ -512,6 +513,93 @@ TEST(click_kind1_outside_bbox_skips_pixel_test)
     ASSERT_EQ(out, 0x26);
 }
 
+/* ---- issue #17: RLE frames and frames drawn at another size ---------- */
+
+/* One hotspot at (100,100) of ow x oh backed by a one-frame atlas fw x fh
+ * whose pixel data lives on the heap, so ASan sees any read past its end. */
+static uint8_t *s_raw;
+static int probe(uint16_t kind, const uint8_t *data, uint32_t size,
+                 uint16_t fw, uint16_t fh, uint16_t ow, uint16_t oh,
+                 int dx, int dy)
+{
+    static AnimAsset atlas;
+    static uint8_t  *ptrs[1];
+    static uint16_t  w[1], h[1], verbs[2] = { 1, 0x77 };
+    s_raw = malloc(size);
+    if (!s_raw) return -1;
+    memcpy(s_raw, data, size);
+    ptrs[0] = s_raw; w[0] = fw; h[0] = fh;
+    memset(&atlas, 0, sizeof atlas);
+    atlas.frame_count = 1; atlas.pixel_ptrs = ptrs;
+    atlas.off_widths = w;  atlas.off_heights = h;
+    atlas.raw_buffer = s_raw; atlas.raw_size = size; atlas.kind = kind;
+    Entity *o = make_owner(0, 100, 100, ow, oh, 150);
+    Entity *list[1] = { make_click_kind1(0, o, verbs, 0, &atlas) };
+    install_clicks(list, 1);
+    uint16_t verb = 0;
+    int hit = ClickHitTest((int16_t)(100 + dx), (int16_t)(100 + dy), &verb);
+    reset_clicks();
+    free(s_raw);
+    return hit && verb == 0x77;
+}
+
+TEST(issue17_rle_frame_hits_decoded_pixels)
+{
+    /* 8x2: "000 55 777" / "0000000 9"; the packed bytes themselves
+     * (fill, markers) are non-zero where the picture is transparent. */
+    static const uint8_t rle[] = { 0, 0xFE, 0xFD,
+        0xFE, 2,  5, 5,  0xFD, 2, 7,  0xFE, 6,  9 };
+    static const char want[2][9] = { "00011111", "00000001" };
+    for (int y = 0; y < 2; ++y)
+        for (int x = 0; x < 8; ++x)
+            ASSERT_EQ(probe(3, rle, sizeof rle, 8, 2, 8, 2, x, y), want[y][x] - '0');
+}
+
+TEST(issue17_small_packed_flower_does_not_read_past_asset)
+{
+    /* 45x47 like p3_senro.wyc: all transparent but the last pixel, packed
+     * into 22 bytes, so indexing it as a pixel grid runs off the end. */
+    uint8_t rle[22] = { 0, 0xFE, 0xFD };
+    int n = 3;
+    for (int left = 45 * 47 - 1; left > 0; ) {
+        int run = left > 256 ? 256 : left;
+        rle[n++] = 0xFE; rle[n++] = (uint8_t)(run - 1);
+        left -= run;
+    }
+    rle[n++] = 5;
+    ASSERT_EQ(n, 22);
+    ASSERT_EQ(probe(3, rle, sizeof rle, 45, 47, 45, 47, 22, 23), 0);
+    ASSERT_EQ(probe(3, rle, sizeof rle, 45, 47, 45, 47, 43, 46), 0);
+    ASSERT_EQ(probe(3, rle, sizeof rle, 45, 47, 45, 47, 44, 46), 1);
+}
+
+TEST(issue17_truncated_rle_is_a_miss)
+{
+    static const uint8_t cut_run[]  = { 0, 0xFE, 0xFD, 0xFD, 9 };
+    static const uint8_t cut_mark[] = { 0, 0xFE, 0xFD, 0xFE };
+    static const uint8_t cut_head[] = { 0, 0xFE };
+    ASSERT_EQ(probe(3, cut_run,  sizeof cut_run,  4, 4, 4, 4, 1, 1), 0);
+    ASSERT_EQ(probe(3, cut_mark, sizeof cut_mark, 4, 4, 4, 4, 1, 1), 0);
+    ASSERT_EQ(probe(3, cut_head, sizeof cut_head, 4, 4, 4, 4, 1, 1), 0);
+}
+
+TEST(issue17_doubled_sprite_maps_to_its_own_frame)
+{
+    /* 2x2 frame drawn 4x4: only the bottom-right quarter is opaque */
+    static const uint8_t px[4] = { 0, 0, 0, 1 };
+    for (int y = 0; y < 4; ++y)
+        for (int x = 0; x < 4; ++x)
+            ASSERT_EQ(probe(1, px, sizeof px, 2, 2, 4, 4, x, y), x >= 2 && y >= 2);
+}
+
+TEST(issue17_truncated_raw_frame_is_a_miss)
+{
+    static const uint8_t px[4] = { 1, 1, 1, 1 };       /* says 8x8, has 4 */
+    ASSERT_EQ(probe(1, px, sizeof px, 8, 8, 8, 8, 3, 0), 1);
+    ASSERT_EQ(probe(1, px, sizeof px, 8, 8, 8, 8, 4, 0), 0);
+    ASSERT_EQ(probe(1, px, sizeof px, 8, 8, 8, 8, 7, 7), 0);
+}
+
 SUITE(click_hit_test)
 {
     RUN_TEST(click_empty_list_returns_sentinel);
@@ -532,4 +620,9 @@ SUITE(click_hit_test)
     RUN_TEST(click_kind2_short_circuits_even_with_deeper_kind1);
     RUN_TEST(click_kind1_caches_verb_at_descriptor_plus_12);
     RUN_TEST(click_kind1_outside_bbox_skips_pixel_test);
+    RUN_TEST(issue17_rle_frame_hits_decoded_pixels);
+    RUN_TEST(issue17_small_packed_flower_does_not_read_past_asset);
+    RUN_TEST(issue17_truncated_rle_is_a_miss);
+    RUN_TEST(issue17_doubled_sprite_maps_to_its_own_frame);
+    RUN_TEST(issue17_truncated_raw_frame_is_a_miss);
 }

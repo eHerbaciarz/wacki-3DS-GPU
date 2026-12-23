@@ -1,6 +1,6 @@
 # Unit tests for wacki-src
 
-Custom minimal header-only test framework + 50 suites covering the
+Custom minimal header-only test framework + 55 suites covering the
 SDL-independent subset of the engine. **Production `stubs.c` linked**
 (via expanded SDL stub) — Inventory state machine and sound queue
 stereo pan math tested end-to-end on real production code. Designed as a **safety net for
@@ -24,15 +24,15 @@ make test
 ```
 
 Builds `dist/run-tests` (no SDL — uses `tests/sdl_stub/SDL.h`) and
-runs all 50 suites. Exit code 0 if every test passes. Output:
+runs all 55 suites. Exit code 0 if every test passes. Output:
 
 ```
-[wacki-tests] running 50 suites
+[wacki-tests] running 55 suites
 
-[suite 1/50] entity_layout
+[suite 1/55] entity_layout
   PASS  entity_size_at_least_e0
 …
-[wacki-tests] 494 passed, 0 failed
+[wacki-tests] 533 passed, 0 failed
 ```
 
 `make test-asan` builds and runs the same suite under AddressSanitizer +
@@ -84,6 +84,12 @@ and PR — see [CI integration](#ci-integration).
 | `pe_loader_lifecycle` | 6 | Free clears Loaded/Read/ContainsVA state, multiple Free safe (no double-free), **second Init replaces first** (VA range flips), Init without Free works (visible state replaced), **failed Init keeps previous mapping** (conservative), 3-cycle Free/Init alternation | `src/pe_loader.c` |
 | `save_io_extended` | 6 | All 10 slots writable independently + readable, **all WackiSettings fields** persist (video_mode/sound/music/voice/subtitles/dialogues/pad), settings+slots roundtrip together, repeated Writes preserve last-written, entity_state + scene_snapshot per-slot, file size remains WACKI_SAVE_SIZE across writes | `src/save.c` |
 | `heap_cygio`       | 8 | xmalloc/xfree/xcalloc (zero-init flag), fopen_cyg roundtrip read/write/seek SEEK_SET/SEEK_END/tell, fclose_cyg NULL safety | `src/heap.c` + `src/platform/sdl/file_host.c` |
+| `config`           | 7 | `wacki.cfg`: first run writes defaults, every setting survives save + load, aspect / touch names, a file left by Wacki Plus, bad values, comments/CRLF, saved lines fit the 128-byte read buffer, unwritable folder | `src/config.c` (#included with renamed symbols) |
+| `log`              | 6 | `wacki.log` + RAM ring: INFO and up flushed to file, previous run kept as `.old.log`, TRACE only via the ring dump, ring order after wrap, long lines cut, sink gets WARN/ERROR only | `src/log.c` (#included with renamed symbols) |
+| `scene_input`      | 11 | Click routing, character switch; **issue #14**: busy actor ignores scene clicks, attach-prop drops pending waypoint legs | `src/scene/scene_input.c`, `src/actor/walker.c`, `src/script_bridge/entity.c` |
+| `menu_loop`        | 4 | `RunMenuScene` exits; **issue #18**: second F12 closes the pause question and leaves no request behind | `src/menu/menu_loop.c` |
+| `fill_layout`      | 6 | "stretch" picture: scene + panel geometry on real screen sizes, off in 4:3 / menus / films, fades, pointer mapping, cursor kept out of the cut rows | `src/util/fill_layout.c` |
+| `click_hit_test`   | 23 | Click → verb; **issue #17**: RLE frames decoded, no read past a small packed frame, doubled sprites, truncated data | `src/scene/hit_test.c` |
 
 ### What's NOT covered
 
