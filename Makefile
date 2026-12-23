@@ -236,7 +236,9 @@ TEST_SRCS = \
 	tests/test_ent_ptr_intern.c    tests/test_sampl_parser.c   \
 	tests/test_komnata_load.c      tests/test_flic_decoder.c   \
 	tests/test_engine_stubs.c      tests/test_subtitles.c     \
-	tests/test_filters.c
+	tests/test_filters.c           tests/test_config.c        \
+	tests/test_log.c               tests/test_scene_input.c   \
+	tests/test_menu_loop.c
 
 TEST_ENGINE_SRCS = \
 	tests/embedded_wacki_pe_stub.c                 \
@@ -260,7 +262,11 @@ TEST_ENGINE_SRCS = \
 	src/actor/list.c src/actor/vm.c \
 	src/actor/render.c src/actor/alloc.c \
 	src/actor/walker.c src/anim/alpha_blit.c \
-	src/flic/decoder.c
+	src/flic/decoder.c src/scene/scene_input.c src/menu/menu_loop.c
+
+# Not compiled on its own: tests/test_config.c #includes it with renamed
+# symbols. Listed so that editing it rebuilds the test binary.
+TEST_INCLUDED_SRCS = src/config.c
 
 # Tests reuse the engine's warnings but use a stub SDL.h (tests/sdl_stub) instead
 # of the system SDL2 headers; -I tests/sdl_stub MUST come first so the stub wins
@@ -331,7 +337,7 @@ run: $(DIST)/$(BIN_NAME)$(EXE)
 test: $(DIST)/run-tests$(EXE)
 	$(DIST)/run-tests$(EXE)
 
-$(DIST)/run-tests$(EXE): $(TEST_SRCS) $(TEST_ENGINE_SRCS) | $(DIST)
+$(DIST)/run-tests$(EXE): $(TEST_SRCS) $(TEST_ENGINE_SRCS) $(TEST_INCLUDED_SRCS) | $(DIST)
 	$(CC) $(TEST_CFLAGS) -o $@ $(TEST_SRCS) $(TEST_ENGINE_SRCS)
 
 # Sanitizer test leg — same sources as `test`, built with ASan + UBSan so
@@ -353,7 +359,7 @@ TEST_ASAN_CFLAGS = -O1 -g -fno-omit-frame-pointer \
 test-asan: $(DIST)/run-tests-asan$(EXE)
 	ASAN_OPTIONS=detect_leaks=0 $(DIST)/run-tests-asan$(EXE)
 
-$(DIST)/run-tests-asan$(EXE): $(TEST_SRCS) $(TEST_ENGINE_SRCS) | $(DIST)
+$(DIST)/run-tests-asan$(EXE): $(TEST_SRCS) $(TEST_ENGINE_SRCS) $(TEST_INCLUDED_SRCS) | $(DIST)
 	$(CC) $(TEST_ASAN_CFLAGS) -o $@ $(TEST_SRCS) $(TEST_ENGINE_SRCS)
 
 # `clean` blows away the whole $(DIST) tree (every built artefact lives there),

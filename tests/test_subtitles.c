@@ -322,6 +322,26 @@ TEST(hints_levels_wait)
     HintsUnload();
 }
 
+/* a file saved by Windows Notepad: BOM + CRLF; no end of line at the end */
+TEST(hints_windows_file_and_zero_wait)
+{
+    extern int g_hint_wait;
+    static const char txt[] = "\xEF\xBB\xBF[etap 1]\r\n= Kiosk\r\n@ KIOSK , ulica\r\n"
+                              "1\tPierwsza\r\n2\tDruga";
+    char out[256];
+    ASSERT_EQ(HintsLoadBuffer(txt, sizeof txt - 1), 1);
+    ASSERT_EQ(HintsFindTopic(1, "kiosk21.pic", NULL), 0);
+    g_hint_wait = 0;                                        /* no waiting   */
+    HintsPress(0, 5, out, sizeof out);
+    ASSERT_STREQ(out, "Podpowied\xC5\xBA 1/2 (Kiosk): Pierwsza");
+    HintsPress(0, 5, out, sizeof out);
+    ASSERT_TRUE(strstr(out, "2/2 (Kiosk): Druga") != NULL);
+    g_hint_wait = 180;
+    HintsUnload();
+    ASSERT_EQ(HintsLoadBuffer("", 0), 0);
+    HintsUnload();
+}
+
 /* the shipped podpowiedzi/pl.txt: every room of the game (names from
  * tools/napisy/komnaty.bat) gets its own topic, not the stage's general */
 TEST(hints_shipped_file_covers_every_room)
@@ -356,6 +376,7 @@ SUITE(subtitles)
 {
     RUN_TEST(hints_parse_and_find);
     RUN_TEST(hints_levels_wait);
+    RUN_TEST(hints_windows_file_and_zero_wait);
     RUN_TEST(hints_shipped_file_covers_every_room);
     RUN_TEST(item_name_shown_above_panel_while_hovered);
     RUN_TEST(menu_hint_shows_without_file_or_option);

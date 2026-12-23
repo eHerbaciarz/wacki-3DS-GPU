@@ -79,6 +79,10 @@ extern void run_suite_ent_ptr_intern(int *, int *);
 extern void run_suite_sampl_parser(int *, int *);
 extern void run_suite_komnata_load(int *, int *);
 extern void run_suite_flic_decoder(int *, int *);
+extern void run_suite_config(int *, int *);
+extern void run_suite_log(int *, int *);
+extern void run_suite_scene_input(int *, int *);
+extern void run_suite_menu_loop(int *, int *);
 
 /* ---- main --------------------------------------------------------------- */
 
@@ -141,6 +145,10 @@ static const struct suite kSuites[] = {
     { "sampl_parser",        run_suite_sampl_parser },
     { "komnata_load",        run_suite_komnata_load },
     { "flic_decoder",        run_suite_flic_decoder },
+    { "config",              run_suite_config },
+    { "log",                 run_suite_log },
+    { "scene_input",         run_suite_scene_input },
+    { "menu_loop",           run_suite_menu_loop },
 };
 
 int main(int argc, char **argv)

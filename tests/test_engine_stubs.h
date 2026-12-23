@@ -124,6 +124,9 @@ extern int g_stub_should_quit;
  * linked, so our no-op stub counts invocations instead. */
 extern int g_stub_process_frame_calls;
 
+/* Settable: is_walkable_at() under tests. NULL = walkable everywhere. */
+extern int (*g_stub_walkable)(int x, int y);
+
 /* Inject entities into the click list so production FindEntityByVerbId
  * (in stubs.c — walks EntityListCount/At) can find them. */
 struct Entity;
