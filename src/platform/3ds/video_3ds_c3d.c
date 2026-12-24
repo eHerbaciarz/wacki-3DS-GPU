@@ -546,9 +546,8 @@ static int s_zoom_filter_dirty = 0;
 /* SELECT+X (gamepad_3ds.c): next zoom filter, saved, with a hint. */
 void platform_video_cycle_zoom_filter(void)
 {
-    extern void ConfigSave(void);
     g_zoom_filter = (zoom_filter_mode() + 1) % ZOOM_FILTER_COUNT;
-    ConfigSave();
+    ConfigSave(0);
     s_prev_smooth = -1;                  /* mag filter set again */
     s_zoom_filter_dirty = 1;
     char msg[80];
@@ -562,10 +561,9 @@ void platform_video_cycle_zoom_filter(void)
 /* SELECT+START (gamepad_3ds.c): wide 800-px top screen on/off. */
 void platform_video_toggle_wide(void)
 {
-    extern void ConfigSave(void);
     int on = (g_wide_top != 0);
     g_wide_top = on ? 0 : 1;
-    ConfigSave();
+    ConfigSave(0);
     const char *msg;
     if (!s_wide_supported)
         msg = "G\xC3\xB3rny ekran 800 px: niedost\xC4\x99pny na tej konsoli (2DS)";

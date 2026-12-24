@@ -119,9 +119,8 @@ const uint8_t *ColorFilterPalette(const uint8_t *pal)
 
 void ColorFilterCycle(void)
 {
-    extern void ConfigSave(void);
     g_color_filter = (ColorFilterMode() + 1) % COLOR_FILTER_COUNT;
-    ConfigSave();
+    ConfigSave(0);
     char msg[64];
     snprintf(msg, sizeof msg, "Kolory: %s", ColorFilterName(g_color_filter));
     SubtitlesHint(msg, 1500);

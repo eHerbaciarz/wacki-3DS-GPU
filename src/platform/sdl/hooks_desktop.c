@@ -75,8 +75,6 @@ static void load_wacki_exe_dynamic(void)
 void plat_apply_video_prefs(void)
 {
     load_wacki_exe_dynamic();
-    extern int  g_config_first_run;
-    extern void ConfigSave(void);
     if (!(g_config_first_run && g_fullscreen == 0 && g_scale_factor == 0))
         return;
 
@@ -106,5 +104,5 @@ void plat_apply_video_prefs(void)
         default: break;   /* closed without picking → defaults */
         }
     }
-    ConfigSave();
+    ConfigSave(CFG_FULLSCREEN | CFG_SCALE);
 }

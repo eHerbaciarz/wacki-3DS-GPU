@@ -196,19 +196,12 @@ extern int          g_stereo3d_bg_layer_wanted;
 extern int          g_bg_layer_valid;
 extern uint8_t     *g_bg_layer_shadow;   /* lazily allocated, g_screen_w × g_screen_h */
 
-/* ---- audio gates ------------------------------------------------- *
- *
- * Options-menu toggles. When music or the global sound flag flips
- * off mid-play, the music channel is stopped; when flipped back on,
- * the last-requested track resumes. SFX flag just gates new PlaySfx
- * calls. */
-extern int g_audio_music_enabled;
-extern int g_audio_sfx_enabled;
-extern int g_audio_voice_enabled;
-extern int g_audio_sound_enabled;
-/* T103 — Solund-menu non-audio gates. Set/cleared by SolundClick. */
-extern uint8_t g_subtitles_on;       /* gates op 0x09 SHOW_TEXT */
-extern uint8_t g_dialogues_on;       /* gates op 0x52/0x53 */
+/* Solund-menu "dialogues" switch, gates op 0x52/0x53. Set by
+ * ApplySavedSettings. */
+extern uint8_t g_dialogues_on;
+/* "napisy" on/off (F2, the current flag in Solund), wacki_plus.cfg
+ * subtitles=0|1. */
+extern uint8_t g_subtitles_on;
 
 /* ---- per-frame timers -------------------------------------------- */
 

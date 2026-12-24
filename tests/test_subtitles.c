@@ -73,6 +73,7 @@ struct test_font {
     uint8_t *plane[8];
     uint8_t *width_tab, *advance_tab, *kern_tab;
     uint16_t plane_count;
+    const uint8_t *file_end;
 };
 static uint8_t s_plane[10 * 256];
 static uint8_t s_width[224 * 4];
@@ -92,6 +93,7 @@ static FontHandle *make_font(void)
     f.advance = 8; f.baseline = 10; f.glyph_stride = 256; f.cell_width = 8;
     f.first_char = 0x20; f.last_char = 0xFF;
     f.plane[0] = s_plane; f.plane_count = 1;
+    f.file_end = s_plane + sizeof s_plane;
     f.width_tab = s_width; f.advance_tab = s_adv; f.kern_tab = NULL;
     return (FontHandle *)&f;
 }

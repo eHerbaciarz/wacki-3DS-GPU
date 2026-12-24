@@ -7,6 +7,7 @@
  *   aspect_mode=wide|wide-bars|4:3 — panorama (przycięta / z paskami) albo 4:3
  *   touch_mode=absolute|relative|off — tryb ekranu dotykowego
  *   subtitles_lang=pl            — plik napisy/<lang>.txt (src/text/subtitles.c)
+ *   subtitles=0|1                — napisy włączone (F2)
  *   subtitles_speakers=-1|0|1    — imiona mówców (-1 = jak w pliku)
  *   subtitles_sounds=-1|0|1      — opisy dźwięków dla niesłyszących
  *   color_filter=-1..3           — filtr kolorów (util/color_filter.c)
@@ -16,11 +17,22 @@
  *
  * g_aspect_mode i g_touch_mode są zdefiniowane tutaj (nie w video_sdl.c /
  * platform_sdl.c) aby były dostępne dla WSZYSTKICH targetów przez linkowanie
- * config.c — zapobiega undefined reference na PS2 i innych platformach. */
+ * config.c — zapobiega undefined reference na PS2 i innych platformach.
+ *
+ * Precedence: command line over WACKI_* environment over wacki_plus.cfg.
+ * ConfigLoad reads the file and then applies the environment; main.c runs
+ * it before the CLI parser, which writes the same globals last. The first
+ * two are for one run only and never reach the file: ConfigSave stores just
+ * the settings the player changed in the game.
+ *
+ * g_config_first_run is set when no wacki_plus.cfg exists — PlatformInit
+ * uses it to decide whether to show the one-time display-mode
+ * picker. */
 
 #include "wacki.h"
 #include "wacki/log.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 /* Wacki Plus keeps its own file: the plain edition writes wacki.cfg with
@@ -48,8 +60,6 @@ char g_touch_mode[16]  = "absolute";
 
 int g_config_first_run = 0;
 
-void ConfigSave(void);
-
 static void normalize_aspect(const char *raw)
 {
     if (!raw) return;
@@ -72,8 +82,32 @@ static void normalize_touch(const char *raw)
     g_touch_mode[15] = '\0';
 }
 
-void ConfigLoad(void)
+/* What wacki_plus.cfg holds. The live g_fullscreen / g_scale_factor may differ
+ * from it, see the precedence above. 0 = scale never chosen. */
+static int s_stored_fullscreen;
+static int s_stored_scale;
+
+/* Display settings from the environment. WACKI_FULLSCREEN=0 counts too: it is
+ * the way to get a window when the file says full-screen. */
+static void apply_display_env(void)
 {
+    const char *env = getenv("WACKI_SCALE");
+    int scale = env ? atoi(env) : 0;
+    if (scale >= 1)
+        g_scale_factor = scale < CFG_SCALE_MAX ? scale : CFG_SCALE_MAX;
+
+    env = getenv("WACKI_FULLSCREEN");
+    if (env && *env) g_fullscreen = (*env != '0');
+
+    env = getenv("WACKI_SCALER");
+    if (env && *env) g_scale_mode = env;
+}
+
+static void load_file(void)
+{
+    s_stored_fullscreen = 0;
+    s_stored_scale      = 0;
+
     FILE *fp = fopen(WACKI_CFG_PATH, "r");
     int import = 0;
     if (!fp) {                       /* carry the settings over once */
@@ -82,21 +116,23 @@ void ConfigLoad(void)
     }
     if (!fp) {
         g_config_first_run = 1;
-        ConfigSave();
+        ConfigSave(0);
         return;
     }
     char line[128], sv[16];
     int v;
     while (fgets(line, sizeof line, fp)) {
-        if      (sscanf(line,"fullscreen=%d",&v)==1) g_fullscreen = v?1:0;
+        if      (sscanf(line,"fullscreen=%d",&v)==1) g_fullscreen = s_stored_fullscreen = v?1:0;
         else if (sscanf(line,"scale=%d",&v)==1 && v>=1 && v<=CFG_SCALE_MAX)
-            g_scale_factor = v;
+            g_scale_factor = s_stored_scale = v;
         else if (sscanf(line,"aspect_mode=%15s",sv)==1) normalize_aspect(sv);
         else if (sscanf(line,"touch_mode=%15s",sv)==1)  normalize_touch(sv);
         else if (sscanf(line,"subtitles_lang=%15s",sv)==1) {
             strncpy(g_subtitles_lang, sv, 15);
             g_subtitles_lang[15] = '\0';
         }
+        else if (sscanf(line,"subtitles=%d",&v)==1)
+            g_subtitles_on = v ? 1 : 0;
         else if (sscanf(line,"subtitles_speakers=%d",&v)==1)
             g_subtitles_speakers = v < 0 ? -1 : (v ? 1 : 0);
         else if (sscanf(line,"subtitles_sounds=%d",&v)==1)
@@ -125,23 +161,35 @@ void ConfigLoad(void)
              g_fullscreen,g_scale_factor,g_aspect_mode,g_touch_mode);
     if (import) {
         LOG_INFO("config","settings taken over from %s",WACKI_CFG_PATH_OLD);
-        ConfigSave();
+        ConfigSave(0);
     }
 }
 
-void ConfigSave(void)
+void ConfigLoad(void)
 {
+    load_file();
+    apply_display_env();
+}
+
+void ConfigSave(unsigned changed)
+{
+    if (changed & CFG_FULLSCREEN) s_stored_fullscreen = g_fullscreen ? 1 : 0;
+    if (changed & CFG_SCALE)      s_stored_scale      = g_scale_factor;
+    int scale = s_stored_scale > 0 ? s_stored_scale : 1;
+
     FILE *fp = fopen(WACKI_CFG_PATH, "w");
     if (!fp) { LOG_INFO("config","cannot write %s",WACKI_CFG_PATH); return; }
     fprintf(fp,"# Wacki display/input preferences\n");
-    fprintf(fp,"fullscreen=%d\n", g_fullscreen?1:0);
-    fprintf(fp,"scale=%d\n",      g_scale_factor>0?g_scale_factor:1);
+    fprintf(fp,"fullscreen=%d\n", s_stored_fullscreen);
+    fprintf(fp,"scale=%d\n",      scale);
     fprintf(fp,"# aspect_mode: wide (panorama, przycieta) | wide-bars (panorama z paskami) | 4:3\n");
     fprintf(fp,"aspect_mode=%s\n", g_aspect_mode[0]?g_aspect_mode:"wide");
     fprintf(fp,"# touch_mode: absolute | relative | off\n");
     fprintf(fp,"touch_mode=%s\n",  g_touch_mode[0]?g_touch_mode:"absolute");
     fprintf(fp,"# napisy: plik napisy/<subtitles_lang>.txt obok danych gry\n");
     fprintf(fp,"subtitles_lang=%s\n", g_subtitles_lang[0]?g_subtitles_lang:"pl");
+    fprintf(fp,"# napisy (F2 / flaga jezyka w menu Solund): 1 wlaczone, 0 wylaczone\n");
+    fprintf(fp,"subtitles=%d\n", g_subtitles_on?1:0);
     fprintf(fp,"# imiona mowcow / opisy dzwiekow: 1 tak, 0 nie, -1 jak w pliku napisow\n");
     fprintf(fp,"subtitles_speakers=%d\n", g_subtitles_speakers);
     fprintf(fp,"subtitles_sounds=%d\n",   g_subtitles_sounds);
@@ -165,5 +213,5 @@ void ConfigSave(void)
     fprintf(fp,"wide_top=%d\n", g_wide_top);
     fclose(fp);
     LOG_INFO("config","saved: fullscreen=%d scale=%d aspect=%s touch=%s",
-             g_fullscreen,g_scale_factor?g_scale_factor:1,g_aspect_mode,g_touch_mode);
+             s_stored_fullscreen,scale,g_aspect_mode,g_touch_mode);
 }

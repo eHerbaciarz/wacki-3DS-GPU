@@ -17,7 +17,8 @@
 #include "wacki/platform/video.h"
 #include "wacki/platform/input.h"
 #include "wacki/platform/system.h"
-#include "sdl_internal.h"
+#include "sdl_internal.h"            /* platform_pad_* (gamepad_sdl.c) */
+#include "virtual_cursor.h"
 #ifdef __ANDROID__
 #include "wacki/platform/android_touch.h"
 #endif
@@ -30,19 +31,16 @@
 #define ASCII_BACKSPACE           0x08
 #define ASCII_ENTER               0x0D
 #define UTF8_MULTIBYTE_MARK       0x80
-#define VCUR_BASE_PIXELS_PER_TICK 1
-#define VCUR_MAX_PIXELS_PER_TICK  8
-#define VCUR_ACCEL_TICKS          10
 
 static int     s_w = 0, s_h = 0;
 static int     s_quit = 0;
 static uint8_t s_typed_q[TYPED_QUEUE_SZ];
 static int     s_typed_head = 0, s_typed_tail = 0;
 
-static int   s_vcur_x = 320, s_vcur_y = 240;
-static int   s_vcur_initialized = 0;
-static int   s_vcur_hold_ticks  = 0;
-static float s_vcur_rem_x = 0, s_vcur_rem_y = 0;
+/* Virtual cursor: d-pad / arrow keys / stick and the mouse move one cursor
+ * (virtual_cursor.c has the arithmetic and the hand-over rule). */
+static VirtualCursor s_vcur;
+static int           s_vcur_initialized = 0;
 
 extern char g_touch_mode[16];
 
@@ -87,7 +85,10 @@ void PlatformSetTextInput(int on)
 /* src/platform/sdl/autoplay.c — only linked into desktop builds */
 void AutoplayTick(void) __attribute__((weak));
 
+/* Last OS pointer position in window pixels, and the game position it stood
+ * for. s_ptr_valid: the cursor is still where the pointer put it. */
 static int s_ptr_valid = 0, s_ptr_wx, s_ptr_wy, s_ptr_gx, s_ptr_gy;
+static int s_warp_due  = 0;      /* the mouse took over from keys / pad */
 #endif
 
 #ifndef __ANDROID__
@@ -101,11 +102,31 @@ static void warp_pointer(int gx, int gy)
     if (!w) return;
     SDL_WarpMouseInWindow(w, wx, wy);
     s_ptr_wx = wx; s_ptr_wy = wy; s_ptr_gx = gx; s_ptr_gy = gy;
+    s_ptr_valid = 1;
+    vcur_warped(&s_vcur, gx, gy);
+}
+
+/* The mouse took over from the keys / pad: move the hidden OS pointer to the
+ * cursor, so that from now on both are at the same place. Once per hand-over
+ * and not on every key step, because the trip through window pixels rounds and
+ * would eat 1 px steps. Where the system refuses the warp (some Wayland
+ * compositors) the cursor jumps to the pointer, as it always did. */
+static void warp_os_pointer(void)
+{
+    if (!s_warp_due) return;
+    s_warp_due = 0;
+    warp_pointer(g_mouse_x, g_mouse_y);
+    vcur_warped(&s_vcur, g_mouse_x, g_mouse_y);
 }
 #endif
 
 int PlatformInit(int w, int h, const char *title)
 {
+    /* Android starts the game again in the same process, where statics keep
+     * their values: a quit latched by the previous run would end this one
+     * before its first frame. */
+    s_quit = 0;
+
 #ifndef __ANDROID__
     g_pointer_warp_hook = warp_pointer;
 #endif
@@ -167,6 +188,20 @@ void PlatformMenuScreenshot(void)
 static void handle_keydown(const SDL_Event *ev)
 {
     SDL_Keycode sym = ev->key.keysym.sym;
+
+    /* Auto-repeat is for text editing only. Everything else here is a
+     * one-shot command: a held F12 would reopen the quit window as soon as
+     * it closes, a held F2 would flicker the subtitles, and a held ESC would
+     * close that window and then — on the next repeat — drop the game to the
+     * title without confirmation. */
+    if (ev->key.repeat) {
+        if (sym == SDLK_BACKSPACE) PlatformPushTypedChar(ASCII_BACKSPACE);
+        return;
+    }
+
+    /* Only real character keys in the low byte: SDL's other keys carry
+     * SDLK_SCANCODE_MASK, and cut to 8 bits they look like letters (LEFT =
+     * 'P', which the debug-screenshot handler would take for its key). */
     g_key_state = (sym & SDLK_SCANCODE_MASK) ? 0 : (uint16_t)(sym & 0xFF);
 
     if (sym == SDLK_F5)  g_quicksave_request  = 1;
@@ -178,7 +213,7 @@ static void handle_keydown(const SDL_Event *ev)
         if (SDL_GetModState() & KMOD_SHIFT) DiagToggle();
         else g_stats_dump_request = 1;
     }
-    if ((sym == SDLK_F12 || sym == SDLK_AC_BACK) && !ev->key.repeat) g_pause_menu_request = 1;
+    if (sym == SDLK_F12 || sym == SDLK_AC_BACK) g_pause_menu_request = 1;
     if (sym == SDLK_F11) plat_video_toggle_fullscreen();
 #ifndef WACKI_PS2
     /* F7: aspect panorama (cropped) -> panorama (bars) -> 4:3. */
@@ -223,11 +258,25 @@ static void handle_mouse_motion(const SDL_Event *ev)
     {
         int gx = ev->motion.x, gy = ev->motion.y;
         platform_video_window_to_game(ev->motion.x, ev->motion.y, &gx, &gy);
-        g_mouse_x = (int16_t)gx;
-        g_mouse_y = (int16_t)gy;
+        if (ev->motion.which == SDL_TOUCH_MOUSEID) {  /* a finger is where it is */
+            g_mouse_x = (int16_t)gx;
+            g_mouse_y = (int16_t)gy;
+            vcur_warped(&s_vcur, gx, gy);
+        } else {
+            /* The panorama may have moved under a still pointer since its
+             * last report; the distance is measured in today's layout. */
+            if (s_vcur.led && s_vcur.seen) {
+                int ox = s_vcur.os_x, oy = s_vcur.os_y;
+                platform_video_window_to_game(s_ptr_wx, s_ptr_wy, &ox, &oy);
+                s_vcur.os_x = ox;
+                s_vcur.os_y = oy;
+            }
+            if (vcur_mouse(&s_vcur, gx, gy, s_w, s_h, &g_mouse_x, &g_mouse_y))
+                s_warp_due = 1;
+        }
         s_ptr_wx = ev->motion.x; s_ptr_wy = ev->motion.y;
         s_ptr_gx = gx;           s_ptr_gy = gy;
-        s_ptr_valid = 1;
+        s_ptr_valid = !s_warp_due;
     }
 #endif
 }
@@ -246,6 +295,7 @@ static void remap_still_mouse(void)
     platform_video_window_to_game(s_ptr_wx, s_ptr_wy, &gx, &gy);
     g_mouse_x = (int16_t)gx; g_mouse_y = (int16_t)gy;
     s_ptr_gx = gx;           s_ptr_gy = gy;
+    vcur_warped(&s_vcur, gx, gy);
 }
 #endif
 
@@ -302,94 +352,37 @@ static void handle_finger_relative(const SDL_Event *ev)
     }
     {
         float dxn = nx - s_touch_rel_last_x, dyn = ny - s_touch_rel_last_y;
-        int mvx, mvy;
         s_touch_rel_last_x = nx;
         s_touch_rel_last_y = ny;
-        s_vcur_rem_x += dxn * (float)s_w;
-        s_vcur_rem_y += dyn * (float)s_h;
-        mvx = (int)s_vcur_rem_x;
-        s_vcur_rem_x -= (float)mvx;
-        s_vcur_x += mvx;
-        mvy = (int)s_vcur_rem_y;
-        s_vcur_rem_y -= (float)mvy;
-        s_vcur_y += mvy;
-        if (s_vcur_x < 0) s_vcur_x = 0;
-        if (s_vcur_x >= s_w) s_vcur_x = s_w - 1;
-        if (s_vcur_y < 0) s_vcur_y = 0;
-        if (s_vcur_y >= s_h) s_vcur_y = s_h - 1;
+        vcur_step(&s_vcur, 0, 0, dxn * (float)s_w, dyn * (float)s_h,
+                  s_w, s_h, &g_mouse_x, &g_mouse_y);
         s_vcur_initialized = 1;
-        g_mouse_x = (int16_t)s_vcur_x;
-        g_mouse_y = (int16_t)s_vcur_y;
     }
 }
 #endif /* !ANDROID && !VITA */
 
-/* ---- virtual cursor (d-pad / analog) ---------------------------------- */
+/* ---- virtual cursor (d-pad / analog) ---------------------------------- *
+ *
+ * Polled once per PlatformPumpEvents pass, from SDL's keyboard snapshot (not
+ * events: the cursor glides while the d-pad stays pressed). */
 
 static void poll_virtual_cursor(void)
 {
-    const uint8_t *ks;
-    int dx, dy;
-    float ax, ay;
-
     if (!s_vcur_initialized) {
-        s_vcur_x = g_mouse_x ? g_mouse_x : s_w / 2;
-        s_vcur_y = g_mouse_y ? g_mouse_y : s_h / 2;
+        /* On handhelds there's no real mouse-motion event to set
+         * g_mouse_x/y, so without this the drawn cursor sits at (0,0)
+         * until the first d-pad press. */
+        if (!g_mouse_x) g_mouse_x = (int16_t)(s_w / 2);
+        if (!g_mouse_y) g_mouse_y = (int16_t)(s_h / 2);
         s_vcur_initialized = 1;
-        g_mouse_x = (int16_t)s_vcur_x;
-        g_mouse_y = (int16_t)s_vcur_y;
     }
 
-    ks = SDL_GetKeyboardState(NULL);
-    dx = (int)ks[SDL_SCANCODE_RIGHT] - (int)ks[SDL_SCANCODE_LEFT];
-    dy = (int)ks[SDL_SCANCODE_DOWN]  - (int)ks[SDL_SCANCODE_UP];
-    ax = 0.f;
-    ay = 0.f;
+    const uint8_t *ks = SDL_GetKeyboardState(NULL);
+    int   dx = (int)ks[SDL_SCANCODE_RIGHT] - (int)ks[SDL_SCANCODE_LEFT];
+    int   dy = (int)ks[SDL_SCANCODE_DOWN]  - (int)ks[SDL_SCANCODE_UP];
+    float ax = 0.f, ay = 0.f;
     platform_pad_read_motion(&dx, &dy, &ax, &ay);
-
-    if (dx == 0 && dy == 0 && ax == 0.f && ay == 0.f) {
-        s_vcur_hold_ticks = 0;
-        s_vcur_rem_x = s_vcur_rem_y = 0.f;
-        return;
-    }
-
-    if (dx != 0 || dy != 0) {
-        int spd;
-        if (dx >  1) dx =  1;
-        if (dx < -1) dx = -1;
-        if (dy >  1) dy =  1;
-        if (dy < -1) dy = -1;
-        spd = VCUR_BASE_PIXELS_PER_TICK +
-            (s_vcur_hold_ticks * (VCUR_MAX_PIXELS_PER_TICK - VCUR_BASE_PIXELS_PER_TICK))
-            / VCUR_ACCEL_TICKS;
-        if (spd > VCUR_MAX_PIXELS_PER_TICK) spd = VCUR_MAX_PIXELS_PER_TICK;
-        s_vcur_x += dx * spd;
-        s_vcur_y += dy * spd;
-        ++s_vcur_hold_ticks;
-    } else {
-        s_vcur_hold_ticks = 0;
-    }
-
-    s_vcur_rem_x += ax;
-    s_vcur_rem_y += ay;
-    {
-        int mvx = (int)s_vcur_rem_x;
-        s_vcur_rem_x -= (float)mvx;
-        s_vcur_x += mvx;
-    }
-    {
-        int mvy = (int)s_vcur_rem_y;
-        s_vcur_rem_y -= (float)mvy;
-        s_vcur_y += mvy;
-    }
-
-    if (s_vcur_x < 0) s_vcur_x = 0;
-    if (s_vcur_y < 0) s_vcur_y = 0;
-    if (s_vcur_x >= s_w) s_vcur_x = s_w - 1;
-    if (s_vcur_y >= s_h) s_vcur_y = s_h - 1;
-
-    g_mouse_x = (int16_t)s_vcur_x;
-    g_mouse_y = (int16_t)s_vcur_y;
+    vcur_step(&s_vcur, dx, dy, ax, ay, s_w, s_h, &g_mouse_x, &g_mouse_y);
 }
 
 /* ---- event pump ------------------------------------------------------- */
@@ -416,10 +409,7 @@ void PlatformPumpEvents(void)
                 if (sc > 8) sc = 8;
                 if (sc != g_scale_factor) {
                     g_scale_factor = sc;
-                    {
-                        extern void ConfigSave(void);
-                        ConfigSave();
-                    }
+                    ConfigSave(CFG_SCALE);
                 }
             }
             break;
@@ -482,6 +472,11 @@ void PlatformPumpEvents(void)
         }
     }
 
+    /* After draining the events, so a mouse motion of this frame doesn't get
+     * clobbered by the d-pad snapshot. */
+#ifndef __ANDROID__
+    if (!g_headless) warp_os_pointer();
+#endif
     if (!g_headless) poll_virtual_cursor();
 #ifndef __ANDROID__
     remap_still_mouse();
@@ -515,10 +510,7 @@ void platform_touch_cycle_mode(void)
 #endif
 
     LOG_INFO("platform", "touch_mode=%s", g_touch_mode);
-    {
-        extern void ConfigSave(void);
-        ConfigSave();
-    }
+    ConfigSave(0);
 }
 
 /* ---- message box ------------------------------------------------------ */

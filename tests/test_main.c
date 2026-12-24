@@ -77,11 +77,26 @@ extern void run_suite_click_queue(int *, int *);
 extern void run_suite_update_registration(int *, int *);
 extern void run_suite_ent_ptr_intern(int *, int *);
 extern void run_suite_sampl_parser(int *, int *);
+extern void run_suite_mixer(int *, int *);
 extern void run_suite_komnata_load(int *, int *);
 extern void run_suite_flic_decoder(int *, int *);
+extern void run_suite_menu(int *, int *);
+extern void run_suite_save_pair(int *, int *);
+extern void run_suite_touch_layout(int *, int *);
 extern void run_suite_config(int *, int *);
-extern void run_suite_log(int *, int *);
+extern void run_suite_virtual_cursor(int *, int *);
+extern void run_suite_flic_stream(int *, int *);
+extern void run_suite_viewer_vflic(int *, int *);
+extern void run_suite_actor_walk(int *, int *);
+extern void run_suite_dialog_stack(int *, int *);
 extern void run_suite_scene_input(int *, int *);
+extern void run_suite_walkbehind_masks(int *, int *);
+extern void run_suite_sprite_light(int *, int *);
+extern void run_suite_room_release(int *, int *);
+extern void run_suite_options(int *, int *);
+extern void run_suite_config_plus(int *, int *);
+extern void run_suite_log(int *, int *);
+extern void run_suite_scene_input_plus(int *, int *);
 extern void run_suite_menu_loop(int *, int *);
 
 /* ---- main --------------------------------------------------------------- */
@@ -143,11 +158,26 @@ static const struct suite kSuites[] = {
     { "update_registration", run_suite_update_registration },
     { "ent_ptr_intern",      run_suite_ent_ptr_intern },
     { "sampl_parser",        run_suite_sampl_parser },
+    { "mixer",               run_suite_mixer },
     { "komnata_load",        run_suite_komnata_load },
     { "flic_decoder",        run_suite_flic_decoder },
+    { "menu",                run_suite_menu },
+    { "save_pair",           run_suite_save_pair },
+    { "touch_layout",        run_suite_touch_layout },
     { "config",              run_suite_config },
-    { "log",                 run_suite_log },
+    { "virtual_cursor",      run_suite_virtual_cursor },
+    { "flic_stream",         run_suite_flic_stream },
+    { "viewer_vflic",        run_suite_viewer_vflic },
+    { "actor_walk",          run_suite_actor_walk },
+    { "dialog_stack",        run_suite_dialog_stack },
     { "scene_input",         run_suite_scene_input },
+    { "walkbehind_masks",    run_suite_walkbehind_masks },
+    { "sprite_light",        run_suite_sprite_light },
+    { "room_release",        run_suite_room_release },
+    { "options",             run_suite_options },
+    { "config_plus",         run_suite_config_plus },
+    { "log",                 run_suite_log },
+    { "scene_input_plus",    run_suite_scene_input_plus },
     { "menu_loop",           run_suite_menu_loop },
 };
 

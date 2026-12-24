@@ -96,6 +96,8 @@ typedef struct SDL_AudioSpec {
 } SDL_AudioSpec;
 
 #define AUDIO_S16LSB 0x8010
+/* Bits per sample: the low byte of a format, as in real SDL (audio.c). */
+#define SDL_AUDIO_BITSIZE(x) ((x) & 0xFF)
 #define AUDIO_S16SYS AUDIO_S16LSB
 
 typedef struct SDL_RWops SDL_RWops;

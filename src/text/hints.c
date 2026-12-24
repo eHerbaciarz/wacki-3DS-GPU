@@ -271,10 +271,9 @@ void HintsRequest(void)
 /* Light bulb in Options. */
 void HintsToggle(void)
 {
-    extern void ConfigSave(void);
     g_hints_on = !g_hints_on;
     if (g_hints_on && !s_loaded_once) HintsInit();
     SubtitlesHint(g_hints_on ? "Podpowiedzi: w\xC5\x82\xC4\x85""czone (klawisz H / kombinacja na padzie)"
                              : "Podpowiedzi: wy\xC5\x82\xC4\x85""czone", 2500);
-    ConfigSave();
+    ConfigSave(0);
 }

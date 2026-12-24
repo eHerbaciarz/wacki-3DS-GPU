@@ -155,7 +155,6 @@ static SDL_Texture *pf_texture(const uint8_t *shadow, const uint8_t *pal, int w,
 
 void plat_video_cycle_pixel_filter(void)
 {
-    extern void ConfigSave(void);
     static const char *const names[4] = {
         "Filtr pikseli: wy\xC5\x82\xC4\x85""czony", "Filtr pikseli: Scale2x (ostry)",
         "Filtr pikseli: 2xSaI (g\xC5\x82""adki)", "Filtr pikseli: xBR (kraw\xC4\x99""dzie)" };
@@ -163,7 +162,7 @@ void plat_video_cycle_pixel_filter(void)
     s_last_valid = 0;
     SubtitlesHint(names[g_pixel_filter], 2000);
     LOG_INFO("video", "pixel_filter=%d", g_pixel_filter);
-    ConfigSave();
+    ConfigSave(0);
 }
 
 /* Defined in src/config.c — available for all targets. */
@@ -480,8 +479,7 @@ void plat_video_toggle_smoothing(void)
     }
     g_smoothing = !g_smoothing;
     apply_smoothing_setting();
-    extern void ConfigSave(void);
-    ConfigSave();
+    ConfigSave(0);
     SubtitlesHint(g_smoothing ? "Wyg\xC5\x82""adzanie: w\xC5\x82\xC4\x85""czone"
                               : "Wyg\xC5\x82""adzanie: wy\xC5\x82\xC4\x85""czone", 1500);
 #endif
@@ -493,8 +491,7 @@ void plat_video_toggle_fullscreen(void)
     g_fullscreen = !g_fullscreen;
     SDL_SetWindowFullscreen(s_win, g_fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
     LOG_INFO("platform", "fullscreen=%d", g_fullscreen);
-    extern void ConfigSave(void);
-    ConfigSave();
+    ConfigSave(CFG_FULLSCREEN);
 }
 
 void plat_video_message_box(const char *title, const char *body)

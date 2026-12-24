@@ -11,12 +11,13 @@
  * Solund (sound) screen, next to the game's own buttons:
  *
  *   [ear + cupped hand]  napisy dla niesłyszących on/off (speaker names
- *                        + sound captions) — the same switch as the 5th
- *                        Solund button, crossed out red when off;
+ *                        + sound captions), crossed out red when off;
  *   [flag] [flag] …      one per napisy/<code>.txt found next to the game
  *                        data: click = subtitles in that language (loaded
  *                        at once, saved in wacki_plus.cfg). The current one has
- *                        a bright frame, the rest are dimmed.
+ *                        a bright frame, the rest are dimmed. Click on
+ *                        the current one = subtitles off (crossed out
+ *                        red) and on again, like F2.
  *
  * The game has no sprites for this, so the icons are drawn here: a 32×32
  * two-tone bitmap and simple painted flags, with colours taken from the
@@ -239,6 +240,16 @@ static void paint_ear(int x, int y, int on, int hover)
     }
 }
 
+/* Red slash over the current flag: subtitles are off. */
+static void slash_flag(int x, int y)
+{
+    uint8_t dark = pal_near(0, 0, 0), red = pal_near(230, 25, 25);
+    for (int t = 0; t < FLAG_W; ++t)
+        for (int k = -2; k <= 2; ++k)
+            put(x + t, y + (FLAG_W - 1 - t) * (FLAG_H - 1) / (FLAG_W - 1) + k,
+                (k == -2 || k == 2) ? dark : red);
+}
+
 /* ---- layout ------------------------------------------------------------ */
 
 static int row_width(void)
@@ -325,7 +336,9 @@ void SubsIconsPaint(void)
     int fy = s_row_y + (ROW_H - FLAG_H) / 2;
     for (int i = 0; i < s_nlangs; ++i) {
         int fx = s_row_x + EAR_N + GAP + i * (FLAG_W + GAP);
-        paint_flag(fx, fy, s_langs[i], !strcmp(s_langs[i], g_subtitles_lang), s_hover == i);
+        int current = !strcmp(s_langs[i], g_subtitles_lang);
+        paint_flag(fx, fy, s_langs[i], current && g_subtitles_on, s_hover == i);
+        if (current && !g_subtitles_on) slash_flag(fx, fy);
     }
 }
 
@@ -336,7 +349,7 @@ static void flag_hint(int i, uint32_t ms)
              strcmp(s_langs[i], g_subtitles_lang) ? "" : " \xE2\x9C\x93");
     /* (the check mark has no glyph: dropped by the font conversion) */
     char *ck = strstr(msg, " \xE2\x9C\x93");
-    if (ck) strcpy(ck, " (wybrane)");
+    if (ck) strcpy(ck, g_subtitles_on ? " (wybrane)" : " (wy\xC5\x82.)");
     SubtitlesHint(msg, ms);
 }
 
@@ -349,7 +362,10 @@ int SubsIconsUpdate(void)
         g_menu_free_click = 0;
         if (s_hover == -1) {
             OptionsToggleSdh();                       /* + saved + hint */
+        } else if (!strcmp(s_langs[s_hover], g_subtitles_lang)) {
+            OptionsToggleSubtitles();                 /* + saved + hint */
         } else {
+            g_subtitles_on = 1;                       /* saved by SetLang */
             SubtitlesSetLang(s_langs[s_hover]);
             flag_hint(s_hover, 2000);
             if (!SubtitlesLoaded())

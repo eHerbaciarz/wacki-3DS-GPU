@@ -91,7 +91,6 @@ int WideAspectMode(void)
 
 void WideAspectCycle(void)
 {
-    extern void ConfigSave(void);
     const char *msg;
     switch (WideAspectMode()) {
     case WIDE_CROP:
@@ -119,7 +118,7 @@ void WideAspectCycle(void)
     g_aspect_mode[15] = '\0';
     LOG_INFO("platform", "aspect_mode=%s", g_aspect_mode);
     SubtitlesHint(msg, 2000);
-    ConfigSave();
+    ConfigSave(0);
 }
 
 void WideLayoutMarkGameplay(void) { s_marked = 1; }
@@ -322,12 +321,11 @@ int WideLayoutBand(int *top, int *bottom)
 
 void ModernControlsToggle(void)
 {
-    extern void ConfigSave(void);
     g_modern_controls = !g_modern_controls;
     s_popup = 0;
     SubtitlesHint(g_modern_controls
         ? "Sterowanie wsp\xC3\xB3\xC5\x82""czesne: prawy przycisk = panel, Tab / k\xC3\xB3\xC5\x82""ko = zmiana postaci"
         : "Sterowanie klasyczne: prawy przycisk zmienia posta\xC4\x87", 3500);
     LOG_INFO("platform", "modern_controls=%d", g_modern_controls);
-    ConfigSave();
+    ConfigSave(0);
 }

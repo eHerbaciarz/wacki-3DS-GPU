@@ -66,9 +66,9 @@ efekt oświetlenia; zmiana działa od razu i zapisuje się z opcjami.
 
   | | kolory | napisy | dla niesłyszących |
   |---|---|---|---|
-  | 3DS | SELECT+Y | menu Solund | menu Solund (5. przycisk) |
-  | Vita | SELECT | menu Solund | menu Solund |
-  | Switch | − + X | menu Solund | menu Solund |
+  | 3DS | SELECT+Y | menu Solund (flaga) | menu Solund (ucho) |
+  | Vita | SELECT | menu Solund (flaga) | menu Solund (ucho) |
+  | Switch | − + X | menu Solund (flaga) | menu Solund (ucho) |
   | PC | F1 | F2 | F4 |
 
   Switch: samo „−” dalej zmienia tryb dotyku (po puszczeniu, bez kombinacji).

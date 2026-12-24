@@ -21,7 +21,7 @@
 
 extern int     RunMenuScene(int transition_mode, SceneDef *scene);
 extern uint8_t g_pause_menu_open, g_pause_menu_request, g_menu_free_click;
-extern uint16_t g_stub_pending_key;
+extern uint16_t g_key_state;
 
 static int s_frames, s_inits, s_act_frame, s_free_clicks;
 static enum { ACT_NONE, ACT_F12, ACT_ESC, ACT_CLICK, ACT_CB_RC } s_act;
@@ -33,7 +33,7 @@ static int on_click(int trigger)
     s_free_clicks += g_menu_free_click;
     if (s_frames == s_act_frame) {
         if (s_act == ACT_F12)   g_pause_menu_request = 1;
-        if (s_act == ACT_ESC)   g_stub_pending_key = ESC;
+        if (s_act == ACT_ESC)   g_key_state = ESC;
         if (s_act == ACT_CLICK) g_lmb_clicked = 1;
         if (s_act == ACT_CB_RC) return 3;
     }
@@ -56,7 +56,7 @@ static int run(int act, int frame, int pause_open, uint32_t flags)
     int rc = RunMenuScene(1, &sc);
     g_pause_menu_open = 0;
     g_stub_should_quit = 0;
-    g_stub_pending_key = 0;
+    g_key_state = 0;
     return rc;
 }
 

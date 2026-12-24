@@ -125,7 +125,7 @@ extern int g_stub_should_quit;
 extern int g_stub_process_frame_calls;
 
 /* Settable: is_walkable_at() under tests. NULL = walkable everywhere. */
-extern int (*g_stub_walkable)(int x, int y);
+extern int (*g_stub_is_walkable)(int x, int y);
 
 /* Inject entities into the click list so production FindEntityByVerbId
  * (in stubs.c — walks EntityListCount/At) can find them. */
@@ -143,6 +143,14 @@ void test_inject_entity_for_verb(struct Entity *e, uint16_t verb_id);
  * op 0x0F SET_ENTITY_ANIM, op 0x3D WAIT_KIND2_FRAME, op 0x50/0x51
  * SUBANIM tests. */
 void test_inject_entity_for_update(struct Entity *e, uint16_t kind, uint16_t id);
+
+/* A heap copy of `model` (its pictures stay shared), for tests that register
+ * an asset in the engine: the engine frees what is registered. */
+struct AnimAsset;
+struct AnimAsset *test_asset_copy(const struct AnimAsset *model);
+
+/* Heap blocks the engine has in use (tests/counting_heap.c). */
+extern int g_live_blocks;
 
 extern struct vm_stub_counters g_stub;
 extern struct vm_stub_last_args g_stub_last;

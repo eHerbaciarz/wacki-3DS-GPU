@@ -35,8 +35,8 @@
  * The language comes from wacki_plus.cfg (subtitles_lang=pl, default "pl");
  * speaker names / sound captions can be forced there too
  * (subtitles_speakers / subtitles_sounds = 0 or 1, -1 = as the file says).
- * Everything is shown only while the Solund menu's "napisy" option
- * (g_subtitles_on) is on.
+ * Everything is shown only while subtitles are on (g_subtitles_on: F2 or
+ * the current flag in the Solund menu).
  *
  * DRAWING: nothing is painted into the engine's own back buffer (the
  * engine does not redraw every pixel every frame, so text would leave
@@ -86,7 +86,7 @@ char g_subtitles_lang[16]    = "pl";
 int  g_subtitles_speakers    = -1;   /* -1 = file decides */
 int  g_subtitles_sounds      = -1;
 
-extern uint8_t     g_subtitles_on;   /* Solund "napisy" (dialog.c) */
+uint8_t            g_subtitles_on = 1;   /* wacki_plus.cfg subtitles=, F2 */
 extern int         g_cutscene_playing;
 extern FontHandle *g_default_font;
 extern char        g_data_root[260];
@@ -836,11 +836,10 @@ int SubtitlesListLangs(char codes[][8], int max)
 /* Switch to napisy/<code>.txt now (and remember it in wacki_plus.cfg). */
 void SubtitlesSetLang(const char *code)
 {
-    extern void ConfigSave(void);
     if (!code || !*code) return;
     strncpy(g_subtitles_lang, code, sizeof g_subtitles_lang - 1);
     g_subtitles_lang[sizeof g_subtitles_lang - 1] = 0;
     SubtitlesUnload();
     SubtitlesInit();
-    ConfigSave();
+    ConfigSave(0);
 }

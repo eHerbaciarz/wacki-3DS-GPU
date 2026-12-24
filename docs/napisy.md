@@ -11,17 +11,19 @@ są rysowane we wspólnym kodzie, przed wysłaniem klatki na ekran).
 
 ## W grze
 
-- **Włączanie:** opcja „napisy” w menu dźwięku (Solund) — ta sama co w
-  oryginale; na PC też **F2** (a **F4** = napisy dla niesłyszących).
-- **Napisy dla niesłyszących** (imiona mówców + opisy dźwięków): piąty
-  przycisk w menu Solund (w oryginale jego znaczenie jest nieznane, port go
-  nie używał). Ma oryginalną ikonę, więc po najechaniu kursorem u góry
-  ekranu pojawia się „Napisy dla niesłyszących: włączone/wyłączone” (i
-  ostrzeżenie, jeśli brakuje pliku napisów). Zapis w `wacki_plus.cfg`.
+- **Włączanie:** kliknięcie **flagi wybranego języka** w menu dźwięku
+  (Solund) wyłącza napisy (flaga jest wtedy przekreślona) i włącza je z
+  powrotem; na PC też **F2** (a **F4** = napisy dla niesłyszących). Zapis w
+  `wacki_plus.cfg` (`subtitles=`), nie w pliku zapisu gry. Domyślnie włączone.
+- **Napisy dla niesłyszących** (imiona mówców + opisy dźwięków): **ucho**
+  w menu Solund. Po najechaniu kursorem u góry ekranu pojawia się „Napisy
+  dla niesłyszących: włączone/wyłączone”. Zapis w `wacki_plus.cfg`.
+- **Przyciski samej gry** w menu Solund robią to, co w 1998 r.: cały dźwięk,
+  22/11 kHz, stereo/mono, dialogi, zamiana głośników. Napisy nie mają już
+  wśród nich swojego przycisku.
 - **Ucho i flagi** w menu Solund, pod przyciskami gry (gdy brak tam
   miejsca — nad nimi):
-  - **ucho z dłonią** = napisy dla niesłyszących włącz/wyłącz (to samo co
-    piąty przycisk); wyłączone ma czerwony przekreślnik;
+  - **ucho z dłonią** = napisy dla niesłyszących włącz/wyłącz; wyłączone ma czerwony przekreślnik;
   - **flagi** = po jednej na każdy plik `napisy/<kod>.txt` obok danych
     gry; kliknięcie od razu wczytuje napisy w tym języku i zapisuje wybór
     (`subtitles_lang`). Wybrana ma żółtą ramkę, reszta jest przyciemniona.
@@ -29,8 +31,8 @@ są rysowane we wspólnym kodzie, przed wysłaniem klatki na ekran).
     nl, sv/se; inny kod dostaje szarą flagę z napisem kodu.
   Gra nie ma do tego grafik, więc ikony rysuje port (`src/menu/subs_icons.c`).
 - **Dialog:** tekst na dole obrazu (nad panelem w grze), przez całą
-  kwestię. Z wyłączonym głosem kwestia zostaje na ekranie tyle, ile trzeba
-  na przeczytanie (albo do kliknięcia).
+  kwestię. Z wyłączonym dźwiękiem kwestia trwa tyle, co nagranie; gdy brak
+  nagrania — tyle, ile trzeba na przeczytanie (albo do kliknięcia).
 - **Opisy dźwięków** (dla niesłyszących), np. `[wybuch]`, na górze ekranu
   przez 2,5 s — także przy wyłączonym dźwięku.
 - **Filmy:** napisy z czasami, na dole.
@@ -41,6 +43,7 @@ są rysowane we wspólnym kodzie, przed wysłaniem klatki na ekran).
 - **Kolory:** jasny tekst z ciemnym obrysem, dobierane z palety bieżącej sceny.
 - **`wacki_plus.cfg`:**
   - `subtitles_lang=pl` — który plik (`napisy/pl.txt`, `napisy/en.txt`…);
+  - `subtitles=0|1` — napisy włączone;
   - `subtitles_speakers=-1|0|1` — imiona mówców przed kwestią (-1 = jak w pliku);
   - `subtitles_sounds=-1|0|1` — opisy dźwięków (-1 = jak w pliku).
 
