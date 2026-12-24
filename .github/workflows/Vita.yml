@@ -3,7 +3,7 @@ name: Vita build
 on:
   workflow_dispatch:
   push:
-    branches: [ master, port-switch ]
+    branches: [ master, port-switch, test-przeglad ]
     paths:
       - 'src/**'
       - 'include/**'

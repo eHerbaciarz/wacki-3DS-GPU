@@ -3,7 +3,7 @@ name: 3DS build
 on:
   workflow_dispatch:
   push:
-    branches: [ 3ds-ai ]
+    branches: [ 3ds-ai, test-przeglad ]
     paths:
       - 'src/**'
       - 'include/**'
